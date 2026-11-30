@@ -1,6 +1,4 @@
 import * as core from '@actions/core'
-import {config as dotEnvConfig} from 'dotenv'
-dotEnvConfig()
 import {context} from '@actions/github'
 import {Octokit} from '@octokit/action'
 import type {pullRequestWebhook} from './types'
@@ -18,11 +16,13 @@ const octokit = new Octokit(octokitParams)
 // If this is a pull request, store the context
 // Otherwise, set to false
 const isPullRequest = Object.prototype.hasOwnProperty.call(context.payload, 'pull_request')
-const pullRequest: pullRequestWebhook | false = isPullRequest ? context.payload.pull_request : false
+const pullRequest: pullRequestWebhook | false = isPullRequest
+  ? (context.payload.pull_request as unknown as pullRequestWebhook)
+  : false
 
 let sha = context.sha
 
-if (isPullRequest) {
+if (pullRequest) {
   sha = pullRequest.head.sha
 }
 

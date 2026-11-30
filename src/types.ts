@@ -1,17 +1,18 @@
-import {ESLint as ESLintType} from '@types/eslint'
+import type {ESLint} from 'eslint'
 
 // https://www.npmjs.com/package/@octokit/types
-import {Endpoints, GetResponseDataTypeFromEndpointMethod} from '@octokit/types'
-import {Webhooks} from '@octokit/webhooks-definitions'
+import type {Endpoints} from '@octokit/types'
+import type {components as WebhookComponents} from '@octokit/openapi-webhooks-types'
 
 // GitHub Octokit Types
-export type prFilesParametersType = Endpoints['GET /repos/:owner/:repo/pulls/:pull_number/files']['parameters']
-export type prFilesResponseType = Endpoints['GET /repos/:owner/:repo/pulls/:pull_number/files']['response']
-export type checkUpdateParametersType = Endpoints['PATCH /repos/:owner/:repo/check-runs/:check_run_id']['parameters']
-export type checkCreateParametersType = Endpoints['POST /repos/:owner/:repo/check-runs']['parameters']
-export type pullRequestWebhook = Webhooks['pull_request']
-export type createCheckRunResponseDataType = GetResponseDataTypeFromEndpointMethod<typeof octokit.checks.create>
-export type updateCheckRunResponseDataType = GetResponseDataTypeFromEndpointMethod<typeof octokit.checks.update>
+export type prFilesParametersType = Endpoints['GET /repos/{owner}/{repo}/pulls/{pull_number}/files']['parameters']
+export type prFilesResponseType = Endpoints['GET /repos/{owner}/{repo}/pulls/{pull_number}/files']['response']
+export type checkUpdateParametersType = Endpoints['PATCH /repos/{owner}/{repo}/check-runs/{check_run_id}']['parameters']
+export type checkCreateParametersType = Endpoints['POST /repos/{owner}/{repo}/check-runs']['parameters']
+export type pullRequestWebhook = WebhookComponents['schemas']['pull-request-webhook']
+export type createCheckRunResponseDataType = Endpoints['POST /repos/{owner}/{repo}/check-runs']['response']['data']
+export type updateCheckRunResponseDataType =
+  Endpoints['PATCH /repos/{owner}/{repo}/check-runs/{check_run_id}']['response']['data']
 
 // Custom Types
 
@@ -44,7 +45,7 @@ export interface ESLintMessage {
   messageId?: string
 }
 
-export type ESLintEntry = ESLintType.LintResult
+export type ESLintEntry = ESLint.LintResult
 
 export type ESLintReport = ESLintEntry[]
 

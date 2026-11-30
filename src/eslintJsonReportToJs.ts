@@ -16,7 +16,7 @@ function parseReportFile(reportFile: string) {
   try {
     reportParsed = JSON.parse(reportContents)
   } catch (error) {
-    throw new Error(`Error parsing the report-json file "${reportFile}".`)
+    throw new Error(`Error parsing the report-json file "${reportFile}".`, {cause: error})
   }
 
   return reportParsed

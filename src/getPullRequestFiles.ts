@@ -12,10 +12,10 @@ export default async function getPullRequestFiles(options: prFilesParametersType
     // https://octokit.github.io/rest.js/v18#pulls-list-files
     // https://octokit.github.io/rest.js/v18#pagination
     const prFiles: prFilesResponseType['data'] = await octokit.paginate(
-      'GET /repos/:owner/:repo/pulls/:pull_number/files',
+      'GET /repos/{owner}/{repo}/pulls/{pull_number}/files',
       options,
     )
-    return prFiles.map((prFiles: prFilesResponseType['data']) => prFiles.filename)
+    return prFiles.map((prFile) => prFile.filename)
   } catch (error) {
     return Promise.reject(error)
   }

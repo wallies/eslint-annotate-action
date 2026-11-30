@@ -1,4 +1,6 @@
+import {describe, expect, it, vi} from 'vitest'
 import getPrFiles from '../getPullRequestFiles'
+import constants from '../constants'
 
 describe('get PR files', () => {
   it('returns an array of PR files', async () => {
@@ -6,20 +8,26 @@ describe('get PR files', () => {
       '.vscode/settings.json',
       'action.yml',
       'dist/index.js',
-      'jest.config.js',
       'package-lock.json',
       'package.json',
-      'src/analyze-eslint-js.ts',
       'src/constants.ts',
-      'src/eslint-action.ts',
-      'src/eslint-json-report-to-js.ts',
-      'src/get-pr-files-changed.ts',
-      'src/split-array-into-chunks.ts',
-      'src/types.d.ts',
+      'src/types.ts',
       'tsconfig.json',
     ]
-    const prFiles = await getPrFiles({owner: 'ataylorme', repo: 'eslint-annotate-action', pull_number: 3})
-    // https://jestjs.io/docs/en/expect#expectarraycontainingarray
-    expect(prFiles).toEqual(expect.arrayContaining(prFilesExpected))
+    const paginate = vi
+      .spyOn(constants.octokit, 'paginate')
+      .mockResolvedValue(prFilesExpected.map((filename) => ({filename})) as never)
+
+    const options = {owner: 'ataylorme', repo: 'eslint-annotate-action', pull_number: 3}
+    const prFiles = await getPrFiles(options)
+
+    expect(paginate).toHaveBeenCalledWith('GET /repos/{owner}/{repo}/pulls/{pull_number}/files', options)
+    expect(prFiles).toEqual(prFilesExpected)
+  })
+
+  it('rejects when the GitHub API call fails', async () => {
+    vi.spyOn(constants.octokit, 'paginate').mockRejectedValue(new Error('Not Found'))
+
+    await expect(getPrFiles({owner: 'o', repo: 'r', pull_number: 1})).rejects.toThrowError('Not Found')
   })
 })
