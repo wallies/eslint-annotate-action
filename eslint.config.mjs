@@ -1,48 +1,30 @@
-import eslint from '@eslint/js';
-import tseslint from 'typescript-eslint';
-import importPlugin from 'eslint-plugin-import';
-import pluginVue from 'eslint-plugin-vue'
-import eslintConfigPrettier from "eslint-config-prettier";
-import diff from 'eslint-plugin-diff';
-import globals from "globals";
+import eslint from '@eslint/js'
+import tseslint from 'typescript-eslint'
+import {importX} from 'eslint-plugin-import-x'
+import {createTypeScriptImportResolver} from 'eslint-import-resolver-typescript'
+import eslintConfigPrettier from 'eslint-config-prettier'
+import globals from 'globals'
 
-
-export default [
-    {
-        ignores: [
-            "!.github",
-            "node_modules/**",
-            "**/*.js",
-        ]
+export default tseslint.config(
+  {
+    ignores: ['node_modules/**', 'dist/**', '**/*.js'],
+  },
+  eslint.configs.recommended,
+  importX.flatConfigs.recommended,
+  importX.flatConfigs.typescript,
+  ...tseslint.configs.recommended,
+  {
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+      ecmaVersion: 2024,
+      sourceType: 'module',
     },
-    eslint.configs.recommended,
-    importPlugin.flatConfigs.recommended,
-    importPlugin.flatConfigs.typescript,
-    ...tseslint.configs.recommended,
-    {
-        plugins: {
-            'typescript-eslint': tseslint.plugin,
-            diff,
-        },
-        languageOptions: {
-            globals: {
-                ...globals.node,
-                ...globals.jest
-            },
-            ecmaVersion: 2022,
-            parserOptions: {
-                parser: tseslint.parser,
-                sourceType: 'module',
-            },
-        },
-        settings: {
-            "import/resolver": {
-                typescript: {
-                    project: "./tsconfig.json",
-                },
-            },
-        },
+    settings: {
+      'import-x/resolver-next': [createTypeScriptImportResolver({project: './tsconfig.json'})],
     },
-    // remove any rules that prettier handles for us
-    eslintConfigPrettier,
-];
+  },
+  // remove any rules that prettier handles for us
+  eslintConfigPrettier,
+)

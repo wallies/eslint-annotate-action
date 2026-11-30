@@ -11,6 +11,10 @@ const {GITHUB_WORKSPACE, OWNER, REPO, pullRequest, onlyChangedFiles} = constants
 export default async function getPullRequestChangedAnalyzedReport(
   reportJS: ESLintReport,
 ): Promise<AnalyzedESLintReport> {
+  if (!pullRequest) {
+    throw new Error('Cannot analyze pull request changed files outside of a pull request event.')
+  }
+
   const changedFiles = await getPullRequestFiles({
     owner: OWNER,
     repo: REPO,

@@ -1,6 +1,6 @@
 import {AnalyzedESLintReport} from '../types'
 
-/* eslint-disable */
+ 
 
 const reportAnalyzedExpected: AnalyzedESLintReport = {
   errorCount: 1,
@@ -27,6 +27,6 @@ const reportAnalyzedExpected: AnalyzedESLintReport = {
   ]
 }
 
-/* eslint-enable */
+ 
 
 export default reportAnalyzedExpected

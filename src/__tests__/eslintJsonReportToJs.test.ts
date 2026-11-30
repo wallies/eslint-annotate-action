@@ -1,3 +1,4 @@
+import {describe, expect, it} from 'vitest'
 import eslintJsonReportToJs from '../eslintJsonReportToJs'
 import reportJSExpected from './eslintReport-3-errors'
 import indentReportJSExpected from './eslintReport-1-error'
@@ -22,8 +23,8 @@ describe('ESLint report JSON to JS', () => {
     expect(reportJS).toEqual([...indentReportJSExpected, ...reportJSExpected])
   })
 
-  it('Throws an error when the report is empty', () => {
+  it('Throws an error when the report is empty', async () => {
     const testReportPath = `${cwd}/src/__tests__/eslintReport-empty.json`
-    expect(() => eslintJsonReportToJs(testReportPath)).rejects.toThrowError()
+    await expect(eslintJsonReportToJs(testReportPath)).rejects.toThrowError()
   })
 })

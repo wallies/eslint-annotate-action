@@ -1,3 +1,4 @@
+import {describe, expect, it} from 'vitest'
 import getAnalyzedReport from '../getAnalyzedReport'
 import eslintJsonReportToJs from '../eslintJsonReportToJs'
 import reportAnalyzedExpected from './eslintReport-3-errors-analyzed'
