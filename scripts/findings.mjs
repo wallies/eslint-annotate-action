@@ -130,7 +130,8 @@ const formatters = {
 }
 
 const tool = process.argv[2]
-const format = formatters[tool]
+// Own properties only, so a name like `constructor` cannot reach Object.prototype.
+const format = Object.hasOwn(formatters, tool) ? formatters[tool] : undefined
 if (!format) {
   console.error(`findings.mjs: unknown tool '${tool}' (expected ${Object.keys(formatters).join(', ')})`)
   process.exit(2)
