@@ -46,11 +46,12 @@ jobs:
 
       - name: npm run check
         run: |
-          set -o pipefail
+          # Each `path:line:col: rule message` line becomes an error annotation (the matcher), while
+          # stop-commands keeps a crafted file name in the output from running a workflow command.
+          echo "::add-matcher::.github/findings-matcher.json"
+          token=$(openssl rand -hex 16)
+          echo "::stop-commands::$token"
           status=0
-          npm run --silent check > findings.txt || status=$?
-          cat findings.txt
-          # `path:line:col: rule message` -> ::error annotation; escape % and the newline markers.
-          sed -E 's/%/%25/g; s/^([^:]+):([0-9]+):([0-9]+): ([^ ]+) (.*)$/::error file=\1,line=\2,col=\3,title=\4::\5/' findings.txt |
-            grep '^::error ' || true
+          npm run --silent check || status=$?
+          echo "::$token::"
           exit "$status"

@@ -64,10 +64,19 @@ if ! grep -q '"RuleID": *"github-pat"' "$tmp/canary.json" 2>/dev/null; then
   exit 2
 fi
 
-# Read attributes from the empty tree, so a `-diff` or `binary` attribute cannot hide a file,
-# and keep colour out of the diffs gitleaks parses.
+# Read attributes from the empty tree, and give every path the `diff` attribute, so neither a
+# `-diff`/`binary` attribute nor binary-looking content (a NUL byte) hides a file from the diffs
+# gitleaks parses. Keep colour out of those diffs too. GIT_ATTR_SOURCE needs git 2.40 or newer.
+printf '* diff\n' >"$tmp/attributes"
 GIT_ATTR_SOURCE=$(git hash-object -t tree /dev/null) || { note "git failed"; exit 2; }
-export GIT_ATTR_SOURCE GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=color.ui GIT_CONFIG_VALUE_0=never
+export GIT_ATTR_SOURCE GIT_CONFIG_COUNT=2 \
+  GIT_CONFIG_KEY_0=color.ui GIT_CONFIG_VALUE_0=never \
+  GIT_CONFIG_KEY_1=core.attributesFile GIT_CONFIG_VALUE_1="$tmp/attributes"
+git_version=$(git version | sed -nE 's/^git version ([0-9]+)\.([0-9]+).*/\1 \2/p')
+read -r git_major git_minor <<<"$git_version"
+if [ "${git_major:-0}" -lt 2 ] || { [ "${git_major:-0}" -eq 2 ] && [ "${git_minor:-0}" -lt 40 ]; }; then
+  note "git $git_major.$git_minor is older than 2.40: a -diff attribute in .gitattributes can hide a file"
+fi
 
 args=(git --config "$config" --no-banner --redact --ignore-gitleaks-allow --log-level error
   --report-format json --report-path "$tmp/report.json" --exit-code 1)

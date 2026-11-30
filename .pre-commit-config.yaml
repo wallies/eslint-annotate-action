@@ -12,6 +12,6 @@ repos:
     rev: v6.0.0
     hooks:
       - id: end-of-file-fixer
-        exclude: ^dist/
+        exclude: ^(dist/|src/__tests__/eslintReport-)
       - id: trailing-whitespace
-        exclude: ^dist/
+        exclude: ^(dist/|src/__tests__/eslintReport-)

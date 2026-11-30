@@ -83,22 +83,36 @@ Every suppression names the rule and gives a reason.
   `gitleaks:allow` comments are ignored and a `.gitleaksignore` is refused, so every allowed
   secret is in that one file. `scripts/check-secrets.sh` also refuses any other table or key in
   the config, and checks before each scan that it still catches a freshly generated fake GitHub
-  token. It cannot catch a catch-all for another rule, so review `.gitleaks.toml` changes.
+  token. That check guards against mistakes, not against a determined edit: a narrow enough
+  allowlist passes it. What stops a PR from loosening its own scan is that CI scans a PR's commits
+  with the **base branch's** script and `.gitleaks.toml`, so a change to either only takes effect
+  once it has been reviewed and merged.
+- Binary files are scanned too: the script gives every path git's `diff` attribute, so neither a
+  `-diff` attribute nor a NUL byte in the content hides a file. Reading attributes only from that
+  override needs git 2.40 or newer; with older git (Apple's git 2.39) a `-diff` in
+  `.gitattributes` can still hide a file from the pre-commit hook, and the script says so.
 
 ## Hooks
 
 - **pre-commit** (`.pre-commit-config.yaml`, `pre-commit install` once per clone): gitleaks over
-  the staged changes, plus whitespace fixes. The first commit downloads gitleaks.
+  the staged changes, plus whitespace fixes. The first commit downloads gitleaks. Linux and macOS
+  only (the pinned binaries have no Windows build); on Windows, rely on CI's scan.
 - **Claude Code** (`.claude/settings.json`): after each Edit or Write, `.claude/hooks/post-edit-check.sh`
   runs `scripts/check.sh --fix` on that file (ESLint and Prettier, plus the shell checks for
-  scripts and workflows) and feeds any finding back to the agent.
+  scripts and workflows) and feeds any finding back to the agent. The hook is committed, so it
+  runs for anyone who opens this repo in Claude Code.
 
 ## CI
 
-- `.github/workflows/static-checks.yml` runs `npm run check` and turns each finding into an error
-  annotation.
+- `.github/workflows/static-checks.yml` runs `npm run check`. A problem matcher
+  (`.github/findings-matcher.json`) turns each finding into an error annotation, and the output runs
+  under `::stop-commands::`, so a crafted file name cannot issue a workflow command.
 - `.github/workflows/check-secrets.yml` runs `scripts/check-secrets.sh --range` over the commits a
-  PR or a push adds, so a secret added and removed again in the same PR is still found.
+  PR or a push adds, so a secret added and removed again in the same PR is still found. It uses the
+  base's script and config (above). When a push's `before` commit is gone (a force-push), it scans
+  only the pushed commit and warns.
+- A Dependabot PR that changes the bundle (a runtime dependency, ncc or TypeScript) fails
+  `dist/stale` until someone runs `npm run build` and commits `dist/`.
 - `.github/workflows/nodejs.yml` keeps the unit tests, the build, and the job that runs this action
   on its own ESLint report.
 

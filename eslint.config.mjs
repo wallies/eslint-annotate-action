@@ -28,17 +28,14 @@ const config = defineConfig(
     },
   },
   // Suppressions name the rule and give a reason (docs/static-checks.md):
-  // `// eslint-disable-next-line <rule> -- <reason>` and `// @ts-expect-error <reason>`.
+  // `// eslint-disable-next-line <rule> -- <reason>`. typescript-eslint's recommended
+  // ban-ts-comment already allows only `// @ts-expect-error <reason>`.
   {
     plugins: {'@eslint-community/eslint-comments': eslintComments},
     linterOptions: {reportUnusedDisableDirectives: 'error'},
     rules: {
       '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
       '@eslint-community/eslint-comments/require-description': 'error',
-      '@typescript-eslint/ban-ts-comment': [
-        'error',
-        {'ts-expect-error': 'allow-with-description', 'ts-ignore': true, 'ts-nocheck': true, 'ts-check': false},
-      ],
     },
   },
   // remove any rules that prettier handles for us
@@ -46,12 +43,16 @@ const config = defineConfig(
 )
 
 // No warning tier: every rule that is on is an error, so a finding always fails `npm run check`.
+// New objects, so the presets' own (shared) config objects are left as they are.
 const isWarn = (setting) => setting === 'warn' || setting === 1
-for (const block of config) {
-  for (const [rule, setting] of Object.entries(block.rules ?? {})) {
-    if (isWarn(setting)) block.rules[rule] = 'error'
-    else if (Array.isArray(setting) && isWarn(setting[0])) block.rules[rule] = ['error', ...setting.slice(1)]
-  }
+const toError = (setting) => {
+  if (isWarn(setting)) return 'error'
+  if (Array.isArray(setting) && isWarn(setting[0])) return ['error', ...setting.slice(1)]
+  return setting
 }
 
-export default config
+export default config.map((block) =>
+  block.rules
+    ? {...block, rules: Object.fromEntries(Object.entries(block.rules).map(([rule, s]) => [rule, toError(s)]))}
+    : block,
+)

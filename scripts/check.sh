@@ -35,7 +35,10 @@ for arg in "$@"; do
   case "$arg" in
     --fix) fix=true ;;
     --changed) mode=changed ;;
-    --only=*) only=${arg#--only=} ;;
+    --only=*)
+      only=${arg#--only=}
+      [ -n "$only" ] || { note "--only needs at least one tool"; exit 2; }
+      ;;
     -h | --help) usage ;;
     -*) note "unknown option $arg"; usage ;;
     *) paths+=("$arg") ;;
@@ -57,6 +60,8 @@ else
 fi
 
 # ---- File set --------------------------------------------------------------------------------
+scratch=$(mktemp -d) || exit 2
+trap 'rm -rf "$scratch"' EXIT
 files=()
 if [ "$mode" = changed ]; then
   base=${CHECK_BASE:-}
@@ -72,23 +77,39 @@ if [ "$mode" = changed ]; then
     note "no merge base with origin's default branch; checking uncommitted and untracked files"
     base=HEAD
   fi
-  changed=$(git diff --name-only --diff-filter=d "$base" --) || { note "git diff failed"; exit 2; }
-  untracked=$(git ls-files --others --exclude-standard) || { note "git ls-files failed"; exit 2; }
-  while IFS= read -r f; do [ -n "$f" ] && files+=("$f"); done < <(printf '%s\n%s\n' "$changed" "$untracked" | sort -u)
+  # -z: NUL-separated names, so a name git would quote (non-ASCII, quotes, tabs) arrives intact.
+  git diff -z --name-only --diff-filter=d "$base" -- >"$scratch/changed" || { note "git diff failed"; exit 2; }
+  git ls-files -z --others --exclude-standard >>"$scratch/changed" || { note "git ls-files failed"; exit 2; }
+  mapfile -d '' -t files < <(sort -zu "$scratch/changed")
 elif [ "$mode" = paths ]; then
   for p in "${paths[@]}"; do
     abs=$(cd "$caller_dir" && realpath -m -- "$p") || { note "cannot resolve $p"; exit 2; }
     [ -e "$abs" ] || { note "no such file: $p"; exit 2; }
-    files+=("$(realpath -m --relative-to="$root" -- "$abs")")
+    if [ -d "$abs" ]; then
+      # A directory stands for its tracked and untracked (not ignored) files.
+      git ls-files -z --cached --others --exclude-standard -- "$abs" >"$scratch/dir" ||
+        { note "git ls-files failed for $p"; exit 2; }
+      mapfile -d '' -t dir_files <"$scratch/dir"
+      files+=("${dir_files[@]}")
+    else
+      files+=("$(realpath -m --relative-to="$root" -- "$abs")")
+    fi
   done
 fi
 
 # Files of the given extended-regex shape from the file set; in a full check, the given default.
-select_files() { # select_files REGEX
+select_files() { # select_files REGEX: NUL-separated, for mapfile -d ''
   local f
   for f in "${files[@]}"; do
-    [[ "$f" =~ $1 ]] && [[ ! "$f" =~ ^(dist|node_modules)/ ]] && echo "$f"
+    [[ "$f" =~ $1 ]] && [[ ! "$f" =~ ^(dist|node_modules)/ ]] && printf '%s\0' "$f"
   done
+}
+
+# The repo's pinned copy of a Node tool: never a global one that npx might find instead.
+bin() { # bin NAME
+  local path="node_modules/.bin/$1"
+  [ -x "$path" ] || { note "missing $path: run npm ci"; return 2; }
+  echo "$path"
 }
 
 # ---- Tools -----------------------------------------------------------------------------------
@@ -97,12 +118,14 @@ select_files() { # select_files REGEX
 run_eslint() {
   local targets=(.) out status
   if [ "$mode" != full ]; then
-    mapfile -t targets < <(select_files '\.(ts|mts|cts|mjs)$')
+    mapfile -d '' -t targets < <(select_files '\.(ts|mts|cts|mjs)$')
     [ ${#targets[@]} -gt 0 ] || return 0
   fi
   local fix_flag=()
   $fix && fix_flag=(--fix)
-  out=$(npx --no-install eslint --format json --no-warn-ignored "${fix_flag[@]}" "${targets[@]}")
+  local eslint
+  eslint=$(bin eslint) || return 2
+  out=$("$eslint" --format json --no-warn-ignored "${fix_flag[@]}" "${targets[@]}")
   status=$?
   [ "$status" -le 1 ] || { note "eslint failed (exit $status)"; return 2; }
   node scripts/findings.mjs eslint <<<"$out"
@@ -111,15 +134,18 @@ run_eslint() {
 run_prettier() {
   local targets=(.) out status
   if [ "$mode" != full ]; then
-    mapfile -t targets < <(select_files '.')
+    mapfile -d '' -t targets < <(select_files '.')
     [ ${#targets[@]} -gt 0 ] || return 0
   fi
+  local prettier
+  prettier=$(bin prettier) || return 2
   if $fix; then
-    npx --no-install prettier --write --ignore-unknown --no-error-on-unmatched-pattern --log-level warn "${targets[@]}" >&2 ||
+    "$prettier" --write --ignore-unknown --no-error-on-unmatched-pattern --log-level warn "${targets[@]}" >&2 ||
       { note "prettier --write failed"; return 2; }
   fi
-  out=$(npx --no-install prettier --list-different --ignore-unknown --no-error-on-unmatched-pattern "${targets[@]}" 2>&1)
+  out=$("$prettier" --list-different --ignore-unknown --no-error-on-unmatched-pattern "${targets[@]}" 2>&1)
   status=$?
+  [ "$status" -le 2 ] || { note "prettier failed (exit $status): $out"; return 2; }
   # Syntax errors are findings: `[error] path: SyntaxError: message (line:col)`.
   local found=0 line
   while IFS= read -r line; do
@@ -131,9 +157,12 @@ run_prettier() {
       [ "$status" -eq 2 ] && continue # the summary of a syntax error, or a real failure below
     elif [[ "$line" =~ ^\[warn\] ]]; then
       note "prettier: $line"
-    else
+    elif [ -e "$line" ]; then
       echo "$line:1:1: prettier/unformatted File is not formatted; run npm run fix"
       found=1
+    else
+      note "prettier: unexpected output: $line"
+      return 2
     fi
   done <<<"$out"
   if [ "$status" -eq 2 ] && [ "$found" -eq 0 ]; then
@@ -145,7 +174,9 @@ run_prettier() {
 
 run_tsc() {
   local out status
-  out=$(npx --no-install tsc --noEmit --pretty false)
+  local tsc
+  tsc=$(bin tsc) || return 2
+  out=$("$tsc" --noEmit --pretty false)
   status=$?
   [ "$status" -eq 0 ] && return 0
   local found
@@ -160,7 +191,9 @@ run_tsc() {
 
 run_knip() {
   local out status
-  out=$(npx --no-install knip --reporter json --no-exit-code --no-progress)
+  local knip
+  knip=$(bin knip) || return 2
+  out=$("$knip" --reporter json --no-exit-code --no-progress)
   status=$?
   [ "$status" -eq 0 ] || { note "knip failed (exit $status)"; return 2; }
   node scripts/findings.mjs knip <<<"$out"
@@ -176,11 +209,14 @@ run_shell() {
   local workflows scripts result=0 out status
   if [ "$mode" = full ]; then
     # Tracked and untracked (not ignored) files, so a new script is checked before its first commit.
-    mapfile -t workflows < <(git ls-files --cached --others --exclude-standard '.github/workflows/*.yml' '.github/workflows/*.yaml')
-    mapfile -t scripts < <(git ls-files --cached --others --exclude-standard '*.sh')
+    git ls-files -z --cached --others --exclude-standard '.github/workflows/*.yml' '.github/workflows/*.yaml' \
+      >"$scratch/workflows" || { note "git ls-files failed"; return 2; }
+    git ls-files -z --cached --others --exclude-standard '*.sh' >"$scratch/scripts" || { note "git ls-files failed"; return 2; }
+    mapfile -d '' -t workflows <"$scratch/workflows"
+    mapfile -d '' -t scripts <"$scratch/scripts"
   else
-    mapfile -t workflows < <(select_files '^\.github/workflows/.*\.ya?ml$')
-    mapfile -t scripts < <(select_files '\.sh$')
+    mapfile -d '' -t workflows < <(select_files '^\.github/workflows/.*\.ya?ml$')
+    mapfile -d '' -t scripts < <(select_files '\.sh$')
   fi
 
   if [ ${#workflows[@]} -gt 0 ]; then
@@ -192,7 +228,7 @@ run_shell() {
     status=$?
     case $status in
       0) ;;
-      1) printf '%s' "$out"; result=1 ;;
+      1) printf '%s\n' "$out"; result=1 ;;
       *) note "actionlint failed (exit $status)"; return 2 ;;
     esac
 
@@ -224,14 +260,13 @@ run_dist() {
     note "dist runs only in a full check"
     return 0
   fi
+  # `npm run build`, so this builds exactly as a release does.
   if $fix; then
-    npx --no-install ncc build src/index.ts --license licenses.txt -q >&2 || { note "ncc build failed"; return 2; }
+    npm run --silent build -- -q >&2 || { note "npm run build failed"; return 2; }
     return 0
   fi
-  local tmp
-  tmp=$(mktemp -d) || return 2
-  trap 'rm -rf "$tmp"' RETURN
-  npx --no-install ncc build src/index.ts --license licenses.txt -q -o "$tmp" >&2 || { note "ncc build failed"; return 2; }
+  local tmp="$scratch/dist"
+  npm run --silent build -- -q -o "$tmp" >&2 || { note "npm run build failed"; return 2; }
   local f found=0 names
   names=$( (ls "$tmp"; ls dist) | sort -u)
   while IFS= read -r f; do
