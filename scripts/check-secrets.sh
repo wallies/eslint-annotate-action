@@ -84,7 +84,8 @@ args=(git --config "$config" --no-banner --redact --ignore-gitleaks-allow --log-
   --report-format json --report-path "$tmp/report.json" --exit-code 1)
 if [ "$mode" = staged ]; then
   # gitleaks reports no leaks, not an error, when git cannot run (no repo, "dubious ownership").
-  git diff --cached --quiet 2>"$tmp/git.err"
+  git rev-parse --git-dir >/dev/null 2>"$tmp/git.err" &&
+    git diff --cached --quiet 2>"$tmp/git.err"
   [ $? -le 1 ] || { note "git cannot read the staged changes: $(head -1 "$tmp/git.err")"; exit 2; }
   args+=(--pre-commit --staged)
 else

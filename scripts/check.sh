@@ -23,15 +23,27 @@ if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); 
 fi
 
 ALL_TOOLS=(eslint prettier tsc knip shell dist)
-root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P) # -P: the real path, no symlinks
 caller_dir=${INIT_CWD:-$PWD}
 cd "$root" || exit 2
 export NO_COLOR=1 FORCE_COLOR=0
 
 note() { echo "check: $*" >&2; }
-# Path helpers in Node, which the repo needs anyway (BSD realpath has no -m or --relative-to).
-abs_path() { node -e 'console.log(require("path").resolve(process.argv[1], process.argv[2]))' "$1" "$2"; }
-rel_path() { node -e 'console.log(require("path").relative(process.argv[1], process.argv[2]))' "$1" "$2"; }
+# A PATH as the repo-relative path of the file it really is, symlinks resolved, so the tools'
+# file patterns (^\.github/workflows/, ...) match. In Node, which the repo needs anyway: BSD
+# realpath has no -m or --relative-to. Prints `.` for the root; fails for a path outside the repo
+# or one that does not exist.
+repo_path() { # repo_path CALLER_DIR PATH
+  node -e '
+    const fs = require("fs"), path = require("path")
+    const [root, from, p] = process.argv.slice(1)
+    let real
+    try { real = fs.realpathSync(path.resolve(from, p)) } catch { console.error(`no such file: ${p}`); process.exit(2) }
+    const rel = path.relative(root, real)
+    if (rel.startsWith("..") || path.isAbsolute(rel)) { console.error(`not in the repo: ${p}`); process.exit(2) }
+    console.log(rel || ".")
+  ' "$root" "$1" "$2"
+}
 usage() {
   sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
   exit 2
@@ -93,18 +105,17 @@ if [ "$mode" = changed ]; then
   mapfile -d '' -t files < <(sort -zu "$scratch/changed")
 elif [ "$mode" = paths ]; then
   for p in "${paths[@]}"; do
-    abs=$(abs_path "$caller_dir" "$p") || { note "cannot resolve $p"; exit 2; }
-    [ -e "$abs" ] || { note "no such file: $p"; exit 2; }
-    if [ -d "$abs" ]; then
+    rel=$(repo_path "$caller_dir" "$p" 2> >(sed 's/^/check: /' >&2)) || exit 2
+    if [ -d "$rel" ]; then
       # A directory stands for its tracked and untracked (not ignored) files.
-      git ls-files -z --cached --others --exclude-standard -- "$abs" >"$scratch/dir" ||
+      git ls-files -z --cached --others --exclude-standard -- "$rel" >"$scratch/dir" ||
         { note "git ls-files failed for $p"; exit 2; }
       mapfile -d '' -t dir_files <"$scratch/dir"
       for f in "${dir_files[@]}"; do
         [ -e "$f" ] && files+=("$f") # skip tracked files deleted in the work tree
       done
     else
-      files+=("$(rel_path "$root" "$abs")")
+      files+=("$rel")
     fi
   done
 fi
@@ -152,8 +163,9 @@ run_prettier() {
   local prettier
   prettier=$(bin prettier) || return 2
   if $fix; then
-    "$prettier" --write --ignore-unknown --no-error-on-unmatched-pattern --log-level warn "${targets[@]}" >&2 ||
-      { note "prettier --write failed"; return 2; }
+    # Exit 2 includes a syntax error, which the --list-different pass below reports as a finding.
+    "$prettier" --write --ignore-unknown --no-error-on-unmatched-pattern --log-level warn "${targets[@]}" >/dev/null 2>&1
+    [ $? -le 2 ] || { note "prettier --write failed"; return 2; }
   fi
   # stdout: the files that are not formatted. stderr: `[error]`/`[warn]` lines. Read apart, so an
   # error line (a bad .prettierrc, a missing plugin) can never pass as a clean run.
@@ -178,11 +190,11 @@ run_prettier() {
       found=1
     elif [[ "$line" =~ ^\[error\]\ +(\>\ +)?[0-9]*\ *\| ]]; then
       continue # the code frame printed under a syntax error
-    elif [[ "$line" =~ ^\[warn\] ]]; then
-      note "prettier: $line"
-    else
-      note "prettier: $line"
+    elif [[ "$line" =~ ^\[error\] ]]; then
+      note "prettier: $line" # a bad config, a missing plugin, a file it cannot read
       broken=1
+    else
+      note "prettier: $line" # [warn] lines, Node warnings
     fi
   done <"$scratch/prettier.err"
   if [ "$broken" -eq 1 ] || { [ "$status" -ne 0 ] && [ "$found" -eq 0 ]; }; then
@@ -313,7 +325,8 @@ fi
 
 overall=0
 tsc_found=false
-for t in "${tools[@]}"; do
+for t in "${ALL_TOOLS[@]}"; do
+  [[ " ${tools[*]} " == *" $t "* ]] || continue # the selected tools, in this order: tsc before dist
   case "$t" in
     eslint) run_eslint ;;
     prettier) run_prettier ;;
