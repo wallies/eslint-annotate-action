@@ -42,7 +42,7 @@ jobs:
         run: npm ci
 
       - name: Install the pinned lint binaries
-        run: npm run lint-tools
+        run: npm run lint-tools -- actionlint shellcheck zizmor
 
       - name: npm run check
         run: |

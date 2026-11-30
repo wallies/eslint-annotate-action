@@ -18,7 +18,9 @@ tools and are not vendored copies.
 | `npm run check-secrets`                 | gitleaks over the staged changes (the pre-commit hook runs this)                                                     |
 
 `scripts/check.sh` implements them. The `--changed` base is `$CHECK_BASE`, else the merge base with
-origin's default branch (`v3`); uncommitted and untracked files count as changed.
+origin's default branch (`v3`); uncommitted and untracked files count as changed. A directory
+given as a PATH stands for its tracked and untracked files. The scripts need bash 4.4 or newer
+(macOS ships 3.2: `brew install bash`) and exit 2 on an older one.
 
 Findings print one per line as `path:line:col: rule message`. Exit 0 is clean, 1 is findings, 2 is
 a setup, usage, tool or git error (missing `node_modules` or lint binaries, a bad argument, a tool
@@ -26,17 +28,17 @@ crash), even when another tool found something.
 
 ## Tools
 
-| Tool       | Version                  | Scope                                                        | Config                           |
-| ---------- | ------------------------ | ------------------------------------------------------------ | -------------------------------- |
-| ESLint     | `package-lock.json`      | `src/`, root `*.ts` and `*.mjs`                              | `eslint.config.mjs`              |
-| Prettier   | `package-lock.json`      | the repo, minus `.prettierignore`                            | `.prettierrc`, `.prettierignore` |
-| tsc        | `package-lock.json`      | the project                                                  | `tsconfig.json`                  |
-| knip       | `package-lock.json`      | the project: unused files, exports, types, dependencies      | `knip.jsonc`                     |
-| actionlint | `scripts/lint-tools.sh`  | `.github/workflows/`, with shellcheck on `run:`              | -                                |
-| zizmor     | `scripts/lint-tools.sh`  | `.github/workflows/` (offline audits)                        | -                                |
-| shellcheck | `scripts/lint-tools.sh`  | `*.sh`                                                       | -                                |
-| dist       | ncc, `package-lock.json` | `dist/` must equal a fresh build of `src/` (full check only) | -                                |
-| gitleaks   | `scripts/lint-tools.sh`  | staged changes; a PR's commits in CI                         | `.gitleaks.toml`                 |
+| Tool       | Version                  | Scope                                                         | Config                           |
+| ---------- | ------------------------ | ------------------------------------------------------------- | -------------------------------- |
+| ESLint     | `package-lock.json`      | `*.ts` and `*.mjs` outside `dist/` (`src/`, `scripts/`, root) | `eslint.config.mjs`              |
+| Prettier   | `package-lock.json`      | the repo, minus `.prettierignore`                             | `.prettierrc`, `.prettierignore` |
+| tsc        | `package-lock.json`      | the project                                                   | `tsconfig.json`                  |
+| knip       | `package-lock.json`      | the project: unused files, exports, types, dependencies       | `knip.jsonc`                     |
+| actionlint | `scripts/lint-tools.sh`  | `.github/workflows/`, with shellcheck on `run:`               | -                                |
+| zizmor     | `scripts/lint-tools.sh`  | `.github/workflows/` (offline audits)                         | -                                |
+| shellcheck | `scripts/lint-tools.sh`  | `*.sh`                                                        | -                                |
+| dist       | ncc, `package-lock.json` | `dist/` must equal a fresh build of `src/` (full check only)  | -                                |
+| gitleaks   | `scripts/lint-tools.sh`  | staged changes; a PR's commits in CI                          | `.gitleaks.toml`                 |
 
 `scripts/lint-tools.sh` installs a binary only from an archive whose sha256 matches its table. The
 checksums for actionlint and gitleaks match their releases' checksum files; shellcheck and zizmor
@@ -84,9 +86,12 @@ Every suppression names the rule and gives a reason.
   secret is in that one file. `scripts/check-secrets.sh` also refuses any other table or key in
   the config, and checks before each scan that it still catches a freshly generated fake GitHub
   token. That check guards against mistakes, not against a determined edit: a narrow enough
-  allowlist passes it. What stops a PR from loosening its own scan is that CI scans a PR's commits
-  with the **base branch's** script and `.gitleaks.toml`, so a change to either only takes effect
-  once it has been reviewed and merged.
+  allowlist passes it. CI scans a PR's commits with the **base branch's** script and
+  `.gitleaks.toml`, so an edit to either takes effect only after it merges. The workflow file
+  itself comes from the PR, though, so a PR could still change `check-secrets.yml`: review changes
+  to `.gitleaks.toml`, `scripts/check-secrets.sh` and that workflow together. One consequence: a
+  new allowlist entry for a false positive goes in its own PR first, before the PR that needs it
+  can pass.
 - Binary files are scanned too: the script gives every path git's `diff` attribute, so neither a
   `-diff` attribute nor a NUL byte in the content hides a file. Reading attributes only from that
   override needs git 2.40 or newer; with older git (Apple's git 2.39) a `-diff` in

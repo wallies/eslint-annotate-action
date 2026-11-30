@@ -15,6 +15,13 @@
 # tsc and knip check the whole project in every mode; dist runs only in a full check.
 set -uo pipefail
 
+# mapfile -d needs bash 4.4 (macOS ships 3.2: `brew install bash`). Without this guard an older
+# bash fails inside a tool function and the run could still end with exit 0.
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  echo "check: needs bash 4.4 or newer, this is $BASH_VERSION" >&2
+  exit 2
+fi
+
 ALL_TOOLS=(eslint prettier tsc knip shell dist)
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 caller_dir=${INIT_CWD:-$PWD}
@@ -22,6 +29,9 @@ cd "$root" || exit 2
 export NO_COLOR=1 FORCE_COLOR=0
 
 note() { echo "check: $*" >&2; }
+# Path helpers in Node, which the repo needs anyway (BSD realpath has no -m or --relative-to).
+abs_path() { node -e 'console.log(require("path").resolve(process.argv[1], process.argv[2]))' "$1" "$2"; }
+rel_path() { node -e 'console.log(require("path").relative(process.argv[1], process.argv[2]))' "$1" "$2"; }
 usage() {
   sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
   exit 2
@@ -83,16 +93,18 @@ if [ "$mode" = changed ]; then
   mapfile -d '' -t files < <(sort -zu "$scratch/changed")
 elif [ "$mode" = paths ]; then
   for p in "${paths[@]}"; do
-    abs=$(cd "$caller_dir" && realpath -m -- "$p") || { note "cannot resolve $p"; exit 2; }
+    abs=$(abs_path "$caller_dir" "$p") || { note "cannot resolve $p"; exit 2; }
     [ -e "$abs" ] || { note "no such file: $p"; exit 2; }
     if [ -d "$abs" ]; then
       # A directory stands for its tracked and untracked (not ignored) files.
       git ls-files -z --cached --others --exclude-standard -- "$abs" >"$scratch/dir" ||
         { note "git ls-files failed for $p"; exit 2; }
       mapfile -d '' -t dir_files <"$scratch/dir"
-      files+=("${dir_files[@]}")
+      for f in "${dir_files[@]}"; do
+        [ -e "$f" ] && files+=("$f") # skip tracked files deleted in the work tree
+      done
     else
-      files+=("$(realpath -m --relative-to="$root" -- "$abs")")
+      files+=("$(rel_path "$root" "$abs")")
     fi
   done
 fi
@@ -143,30 +155,38 @@ run_prettier() {
     "$prettier" --write --ignore-unknown --no-error-on-unmatched-pattern --log-level warn "${targets[@]}" >&2 ||
       { note "prettier --write failed"; return 2; }
   fi
-  out=$("$prettier" --list-different --ignore-unknown --no-error-on-unmatched-pattern "${targets[@]}" 2>&1)
+  # stdout: the files that are not formatted. stderr: `[error]`/`[warn]` lines. Read apart, so an
+  # error line (a bad .prettierrc, a missing plugin) can never pass as a clean run.
+  "$prettier" --list-different --ignore-unknown --no-error-on-unmatched-pattern "${targets[@]}" \
+    >"$scratch/prettier.out" 2>"$scratch/prettier.err"
   status=$?
-  [ "$status" -le 2 ] || { note "prettier failed (exit $status): $out"; return 2; }
-  # Syntax errors are findings: `[error] path: SyntaxError: message (line:col)`.
-  local found=0 line
+  if [ "$status" -gt 2 ]; then
+    note "prettier failed (exit $status): $(cat "$scratch/prettier.err")"
+    return 2
+  fi
+  local found=0 broken=0 line
   while IFS= read -r line; do
     [ -n "$line" ] || continue
-    if [[ "$line" =~ ^\[error\]\ ([^:]+):\ SyntaxError:\ (.*)\ \(([0-9]+):([0-9]+)\)$ ]]; then
+    echo "$line:1:1: prettier/unformatted File is not formatted; run npm run fix"
+    found=1
+  done <"$scratch/prettier.out"
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    # A syntax error is a finding: `[error] path: SyntaxError: message (line:col)`.
+    if [[ "$line" =~ ^\[error\]\ (.+):\ SyntaxError:\ (.*)\ \(([0-9]+):([0-9]+)\)$ ]]; then
       echo "${BASH_REMATCH[1]}:${BASH_REMATCH[3]}:${BASH_REMATCH[4]}: prettier/syntax-error ${BASH_REMATCH[2]}"
       found=1
-    elif [[ "$line" =~ ^\[error\] ]]; then
-      [ "$status" -eq 2 ] && continue # the summary of a syntax error, or a real failure below
+    elif [[ "$line" =~ ^\[error\]\ +(\>\ +)?[0-9]*\ *\| ]]; then
+      continue # the code frame printed under a syntax error
     elif [[ "$line" =~ ^\[warn\] ]]; then
       note "prettier: $line"
-    elif [ -e "$line" ]; then
-      echo "$line:1:1: prettier/unformatted File is not formatted; run npm run fix"
-      found=1
     else
-      note "prettier: unexpected output: $line"
-      return 2
+      note "prettier: $line"
+      broken=1
     fi
-  done <<<"$out"
-  if [ "$status" -eq 2 ] && [ "$found" -eq 0 ]; then
-    note "prettier failed: $out"
+  done <"$scratch/prettier.err"
+  if [ "$broken" -eq 1 ] || { [ "$status" -ne 0 ] && [ "$found" -eq 0 ]; }; then
+    note "prettier did not run cleanly (exit $status)"
     return 2
   fi
   return "$found"
@@ -186,6 +206,7 @@ run_tsc() {
     return 2
   fi
   echo "$found"
+  tsc_found=true
   return 1
 }
 
@@ -260,6 +281,10 @@ run_dist() {
     note "dist runs only in a full check"
     return 0
   fi
+  if $tsc_found; then
+    note "dist skipped: ncc cannot build while tsc reports type errors"
+    return 0
+  fi
   # `npm run build`, so this builds exactly as a release does.
   if $fix; then
     npm run --silent build -- -q >&2 || { note "npm run build failed"; return 2; }
@@ -287,6 +312,7 @@ if $needs_node && [ ! -d node_modules ]; then
 fi
 
 overall=0
+tsc_found=false
 for t in "${tools[@]}"; do
   case "$t" in
     eslint) run_eslint ;;

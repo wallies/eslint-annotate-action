@@ -53,7 +53,9 @@ tmp=$(mktemp -d) || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 # The config must still catch a fake GitHub token, so no allowlist can switch the rules off.
-canary="ghp_$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 36)"
+chars=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789
+canary=ghp_
+for _ in $(seq 36); do canary+=${chars:RANDOM%62:1}; done
 # `gitleaks stdin` ignores [[allowlists]], so scan a file with `gitleaks dir`, which applies them.
 # Another rule (generic-api-key) may also match the line, so require the github-pat finding itself.
 mkdir "$tmp/canary" && printf '%s\n' "$canary" >"$tmp/canary/canary.txt"
@@ -81,6 +83,9 @@ fi
 args=(git --config "$config" --no-banner --redact --ignore-gitleaks-allow --log-level error
   --report-format json --report-path "$tmp/report.json" --exit-code 1)
 if [ "$mode" = staged ]; then
+  # gitleaks reports no leaks, not an error, when git cannot run (no repo, "dubious ownership").
+  git diff --cached --quiet 2>"$tmp/git.err"
+  [ $? -le 1 ] || { note "git cannot read the staged changes: $(head -1 "$tmp/git.err")"; exit 2; }
   args+=(--pre-commit --staged)
 else
   for ref in "${range%%..*}" "${range##*..}"; do
