@@ -1,18 +1,19 @@
+import {defineConfig} from 'eslint/config'
 import eslint from '@eslint/js'
-import tseslint from 'typescript-eslint'
+import {configs as tseslintConfigs} from 'typescript-eslint'
 import {importX} from 'eslint-plugin-import-x'
 import {createTypeScriptImportResolver} from 'eslint-import-resolver-typescript'
 import eslintConfigPrettier from 'eslint-config-prettier'
 import globals from 'globals'
 
-export default tseslint.config(
+export default defineConfig(
   {
     ignores: ['node_modules/**', 'dist/**', '**/*.js'],
   },
   eslint.configs.recommended,
   importX.flatConfigs.recommended,
   importX.flatConfigs.typescript,
-  ...tseslint.configs.recommended,
+  tseslintConfigs.recommended,
   {
     languageOptions: {
       globals: {

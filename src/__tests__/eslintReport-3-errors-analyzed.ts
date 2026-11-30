@@ -1,7 +1,5 @@
 import {AnalyzedESLintReport} from '../types'
 
- 
-
 const reportAnalyzedExpected: AnalyzedESLintReport = {
   errorCount: 3,
   warningCount: 0,
@@ -55,7 +53,5 @@ const reportAnalyzedExpected: AnalyzedESLintReport = {
     },
   ],
 }
-
- 
 
 export default reportAnalyzedExpected

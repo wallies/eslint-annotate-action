@@ -1,3 +1,4 @@
+import './loadEnv'
 import * as core from '@actions/core'
 import eslintJsonReportToJs from './eslintJsonReportToJs'
 import getAnalyzedReport from './getAnalyzedReport'

@@ -1,6 +1,4 @@
 import * as core from '@actions/core'
-import {config as dotEnvConfig} from 'dotenv'
-dotEnvConfig()
 import {context} from '@actions/github'
 import {Octokit} from '@octokit/action'
 import type {pullRequestWebhook} from './types'

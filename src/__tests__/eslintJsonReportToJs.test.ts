@@ -25,6 +25,9 @@ describe('ESLint report JSON to JS', () => {
 
   it('Throws an error when the report is empty', async () => {
     const testReportPath = `${cwd}/src/__tests__/eslintReport-empty.json`
-    await expect(eslintJsonReportToJs(testReportPath)).rejects.toThrowError()
+    const error = await eslintJsonReportToJs(testReportPath).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(Error)
+    expect((error as Error).message).toBe(`Error parsing the report-json file "${testReportPath}".`)
+    expect((error as Error).cause).toBeInstanceOf(SyntaxError)
   })
 })

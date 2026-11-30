@@ -96751,6 +96751,15 @@ __nccwpck_require__.d(core_namespaceObject, {
   warning: () => (warning)
 });
 
+// EXTERNAL MODULE: ./node_modules/dotenv/dist/index.cjs
+var dist = __nccwpck_require__(8230);
+;// CONCATENATED MODULE: ./src/loadEnv.ts
+// Imported first from index.ts: ES module imports are evaluated before the importing
+// module's body, so loading .env anywhere later would run after @actions/github has
+// already read GITHUB_* into its context.
+
+(0,dist.config)({ quiet: true, override: false });
+
 // EXTERNAL MODULE: external "os"
 var external_os_ = __nccwpck_require__(857);
 ;// CONCATENATED MODULE: ./node_modules/@actions/core/lib/utils.js
@@ -103445,8 +103454,6 @@ async function eslintJsonReportToJs(reportFile) {
     return files.map(parseReportFile).flat();
 }
 
-// EXTERNAL MODULE: ./node_modules/dotenv/dist/index.cjs
-var dist = __nccwpck_require__(8230);
 ;// CONCATENATED MODULE: ./node_modules/@actions/github/lib/context.js
 
 
@@ -108531,8 +108538,6 @@ function dist_bundle_getApiBaseUrl() {
 ;// CONCATENATED MODULE: ./src/constants.ts
 
 
-(0,dist.config)();
-
 
 const cwd = process.cwd();
 const areTesting = process.env.NODE_ENV === 'test';
@@ -108805,13 +108810,6 @@ async function closeStatusCheck(conclusion, checkId, summary, text) {
             summary: summary,
             text: text,
         },
-        /**
-         * The check run API is still in beta and the developer preview must be opted into
-         * See https://developer.github.com/changes/2018-05-07-new-checks-api-public-beta/
-         */
-        mediaType: {
-            previews: ['antiope'],
-        },
     });
 }
 
@@ -108853,13 +108851,6 @@ async function addAnnotationsToStatusCheck(annotations, checkId) {
                     title: addAnnotationsToStatusCheck_checkName,
                     summary: batchMessage,
                     annotations: annotationBatch,
-                },
-                /**
-                 * The check run API is still in beta and the developer preview must be opted into
-                 * See https://developer.github.com/changes/2018-05-07-new-checks-api-public-beta/
-                 */
-                mediaType: {
-                    previews: ['antiope'],
                 },
             });
             checkUpdatePromises.push(currentCheckPromise);
@@ -108957,6 +108948,7 @@ async function addSummary(summary) {
 }
 
 ;// CONCATENATED MODULE: ./src/index.ts
+
 
 
 
