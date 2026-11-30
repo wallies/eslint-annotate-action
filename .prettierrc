@@ -4,10 +4,9 @@
   "singleQuote": true,
   "tabWidth": 2,
   "semi": false,
-  "bracketSpacing": true,
+  "bracketSpacing": false,
   "arrowParens": "always",
   "endOfLine": "lf",
   "singleAttributePerLine": false,
-  "experimentalTernaries": true,
   "quoteProps": "consistent"
 }

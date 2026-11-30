@@ -1,0 +1,13 @@
+# gitleaks config for scripts/check-secrets.sh: the default rules, plus this repo's allowlists.
+# Allow a false positive with an [[allowlists]] entry whose description gives the reason, matched
+# as narrowly as gitleaks allows (a path AND the line). Values must fit on one line.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Example token in a doc comment of a dependency that ncc bundles into dist/index.js; not a credential."
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^dist/index\.js$''']
+regexTarget = "line"
+regexes = ['''^\s*\* const apiToken = "abc123xyz456";$''']

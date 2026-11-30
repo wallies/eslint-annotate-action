@@ -45,6 +45,9 @@ typings/
 # Optional npm cache directory
 .npm
 
+# ESLint report written by npm run lint:report
+eslint_report.json
+
 # Optional eslint cache
 .eslintcache
 

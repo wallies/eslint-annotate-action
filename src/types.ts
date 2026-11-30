@@ -29,23 +29,7 @@ export interface ChecksUpdateParamsOutputAnnotations {
   raw_details?: string
 }
 
-export interface ESLintMessage {
-  ruleId: string
-  severity: number
-  message: string
-  line: number
-  column: number
-  nodeType: string | null
-  endLine?: number
-  endColumn?: number | null
-  fix?: {
-    range: number[]
-    text: string
-  }
-  messageId?: string
-}
-
-export type ESLintEntry = ESLint.LintResult
+type ESLintEntry = ESLint.LintResult
 
 export type ESLintReport = ESLintEntry[]
 
@@ -56,19 +40,4 @@ export interface AnalyzedESLintReport {
   markdown: string
   summary: string
   annotations: ChecksUpdateParamsOutputAnnotations[]
-}
-
-export interface RollupReport {
-  errorCount: number
-  warningCount: number
-  success: boolean
-  markdown: string
-  summary: string
-  annotations: ChecksUpdateParamsOutputAnnotations[]
-  reports: AnalyzedESLintReport[]
-}
-
-export interface FileSet {
-  name: string
-  files: ESLintEntry[]
 }
