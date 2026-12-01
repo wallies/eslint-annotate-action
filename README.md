@@ -22,23 +22,23 @@ This allows for more flexibility on how ESLint is run. This action is agnostic e
 
 ## Inputs
 
-| Name                              | Description                                                                                                                                                                       | Required | Default Value            |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------ |
-| `GITHUB_TOKEN`                    | The [`GITHUB_TOKEN` secret](https://docs.github.com/en/actions/configuring-and-managing-workflows/authenticating-with-the-github_token#about-the-github_token-secret)             | No       | `${{ github.token }}`    |
-| `report-json`                     | Path or [glob pattern](https://github.com/actions/toolkit/tree/master/packages/glob) to locate the ESLint report JSON file. Use multiple lines to specify multiple glob patterns. | No       | `eslint_report.json`     |
-| `only-pr-files`                   | Only annotate files changed when run on the `pull_request` event                                                                                                                  | No       | `true`                   |
-| `fail-on-warning`                 | Fail the GitHub Action when ESLint warnings are detected. Set to `true` to enable.                                                                                                | No       | `false`                  |
-| `fail-on-error`                   | Whether to fail the Github action when ESLint errors are detected. If set to false, the check that is created will still fail on ESLint errors.                                   | No       | `true`                   |
-| `check-name`                      | The name of the GitHub status check created.                                                                                                                                      | No       | `ESLint Report Analysis` |
-| `markdown-report-on-step-summary` | Whether to show a markdown report in the step summary.                                                                                                                            | No       | `false`                  |
+| Name                              | Description                                                                                                                                                                                                         | Required | Default Value            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------ |
+| `GITHUB_TOKEN`                    | Token for creating the check run. Needs the `checks: write` permission. Don't also set `GITHUB_TOKEN` under `env:` for this step, its job or the workflow: the action refuses to run when the token is given twice. | No       | `${{ github.token }}`    |
+| `report-json`                     | Path or [glob pattern](https://github.com/actions/toolkit/tree/main/packages/glob) to locate the ESLint report JSON file. Use multiple lines to specify multiple glob patterns.                                     | No       | `eslint_report.json`     |
+| `only-pr-files`                   | On the `pull_request` event, only annotate (and count) files changed in the pull request. Other events always cover every file in the report.                                                                       | No       | `true`                   |
+| `fail-on-warning`                 | Fail the check run and the action when ESLint reports warnings. When `true`, errors also fail the action, whatever `fail-on-error` says.                                                                            | No       | `false`                  |
+| `fail-on-error`                   | Fail the action when ESLint reports errors. When `false` (and `fail-on-warning` is `false`), the action passes but the check run it creates still fails.                                                            | No       | `true`                   |
+| `check-name`                      | The name of the GitHub check run created.                                                                                                                                                                           | No       | `ESLint Report Analysis` |
+| `markdown-report-on-step-summary` | Add a markdown report of the errors and warnings to the step summary and to the check run's details.                                                                                                                | No       | `false`                  |
 
 ## Outputs
 
-| Name           | Description                                        |
-| -------------- | -------------------------------------------------- |
-| `summary`      | A short description of the error and warning count |
-| `errorCount`   | The amount of errors ESLint reported on            |
-| `warningCount` | The amount of warnings ESLint reported on          |
+| Name           | Description                                                                                          |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| `summary`      | A short description of the error and warning count                                                   |
+| `errorCount`   | The number of ESLint errors, counting only pull request changed files when `only-pr-files` applies   |
+| `warningCount` | The number of ESLint warnings, counting only pull request changed files when `only-pr-files` applies |
 
 ## Usage Example
 
