@@ -90,7 +90,7 @@ if [ "$mode" = changed ]; then
   base=${CHECK_BASE:-}
   if [ -z "$base" ]; then
     default_ref=$(git rev-parse --abbrev-ref origin/HEAD 2>/dev/null) || default_ref=""
-    for ref in "$default_ref" origin/v3 origin/main; do
+    for ref in "$default_ref" origin/main; do
       [ -n "$ref" ] || continue
       if base=$(git merge-base HEAD "$ref" 2>/dev/null); then break; fi
       base=""

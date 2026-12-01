@@ -18,7 +18,7 @@ tools and are not vendored copies.
 | `npm run check-secrets`                 | gitleaks over the staged changes (the pre-commit hook runs this)                                                     |
 
 `scripts/check.sh` implements them. The `--changed` base is `$CHECK_BASE`, else the merge base with
-origin's default branch (`v3`); uncommitted and untracked files count as changed. A directory
+origin's default branch (`main`); uncommitted and untracked files count as changed. A directory
 given as a PATH stands for its tracked and untracked files. The scripts need bash 4.4 or newer
 (macOS ships 3.2: `brew install bash`) and exit 2 on an older one.
 

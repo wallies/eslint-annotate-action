@@ -74,7 +74,7 @@ jobs:
         # Continue to the next step even if this fails
         continue-on-error: true
       - name: Annotate Code Linting Results
-        uses: ataylorme/eslint-annotate-action@v2
+        uses: wallies/eslint-annotate-action@main
         with:
           report-json: 'eslint_report.json'
       # OPTIONAL: save a copy of the usage report for download or use in another job

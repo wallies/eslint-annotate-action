@@ -6,7 +6,7 @@ name: Static checks
 on:
   pull_request:
   push:
-    branches: [v3]
+    branches: [main]
 
 permissions:
   contents: read

@@ -107645,7 +107645,7 @@ const getTimestamp = () => {
     GITHUB_WORKSPACE: process.env.GITHUB_WORKSPACE,
     SHA: sha,
     CONTEXT: github_context,
-    OWNER: areTesting ? 'ataylorme' : github_context.repo.owner,
+    OWNER: areTesting ? 'wallies' : github_context.repo.owner,
     REPO: areTesting ? 'eslint-annotate-github-action' : github_context.repo.repo,
     checkName,
     onlyChangedFiles: isPullRequest && onlyChangedFiles,

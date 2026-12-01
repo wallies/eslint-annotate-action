@@ -3,9 +3,7 @@ name: NodeJS Testing
 on:
   push:
     branches:
-      - master
-      - v2
-      - v3
+      - main
   pull_request:
 
 permissions: # added using https://github.com/step-security/secure-repo
