@@ -72,7 +72,7 @@ export default {
   GITHUB_WORKSPACE: process.env.GITHUB_WORKSPACE as string,
   SHA: sha,
   CONTEXT: context,
-  OWNER: areTesting ? 'ataylorme' : context.repo.owner,
+  OWNER: areTesting ? 'wallies' : context.repo.owner,
   REPO: areTesting ? 'eslint-annotate-github-action' : context.repo.repo,
   checkName,
   onlyChangedFiles: isPullRequest && onlyChangedFiles,

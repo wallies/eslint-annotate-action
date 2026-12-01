@@ -21,14 +21,17 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ataylorme/eslint-annotate-action.git"
+    "url": "git+https://github.com/wallies/eslint-annotate-action.git"
   },
   "keywords": [],
-  "author": "Andrew Taylor <andrew@ataylor.me>",
+  "author": "wallies",
+  "contributors": [
+    "Andrew Taylor <andrew@ataylor.me>"
+  ],
   "bugs": {
-    "url": "https://github.com/ataylorme/eslint-annotate-action/issues"
+    "url": "https://github.com/wallies/eslint-annotate-action/issues"
   },
-  "homepage": "https://github.com/ataylorme/eslint-annotate-action#readme",
+  "homepage": "https://github.com/wallies/eslint-annotate-action#readme",
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@actions/github": "^9.1.1",

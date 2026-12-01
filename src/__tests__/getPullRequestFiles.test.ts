@@ -18,7 +18,7 @@ describe('get PR files', () => {
       .spyOn(constants.octokit, 'paginate')
       .mockResolvedValue(prFilesExpected.map((filename) => ({filename})) as never)
 
-    const options = {owner: 'ataylorme', repo: 'eslint-annotate-action', pull_number: 3}
+    const options = {owner: 'wallies', repo: 'eslint-annotate-action', pull_number: 3}
     const prFiles = await getPrFiles(options)
 
     expect(paginate).toHaveBeenCalledWith('GET /repos/{owner}/{repo}/pulls/{pull_number}/files', options)
