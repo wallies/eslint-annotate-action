@@ -1,0 +1,6 @@
+# Generated
+dist/
+coverage/
+package-lock.json
+# ESLint report fixtures: kept byte-for-byte as ESLint wrote them
+src/__tests__/eslintReport-*

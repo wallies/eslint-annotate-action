@@ -1,0 +1,57 @@
+name: Static checks
+
+# `npm run check`: ESLint, Prettier, tsc, knip, actionlint, zizmor, shellcheck and the dist/
+# freshness check, the same run as a developer's (docs/static-checks.md). Each finding,
+# `path:line:col: rule message`, becomes an error annotation.
+on:
+  pull_request:
+  push:
+    branches: [v3]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # v2.19.4
+        with:
+          disable-sudo: true
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            nodejs.org:443
+            objects.githubusercontent.com:443
+            registry.npmjs.org:443
+            release-assets.githubusercontent.com:443
+
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Setup NodeJS
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install the pinned lint binaries
+        run: npm run lint-tools -- actionlint shellcheck zizmor
+
+      - name: npm run check
+        run: |
+          # Each `path:line:col: rule message` line becomes an error annotation (the matcher), while
+          # stop-commands keeps a crafted file name in the output from running a workflow command.
+          echo "::add-matcher::.github/findings-matcher.json"
+          token=$(openssl rand -hex 16)
+          echo "::stop-commands::$token"
+          status=0
+          npm run --silent check || status=$?
+          echo "::$token::"
+          exit "$status"

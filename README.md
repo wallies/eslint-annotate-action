@@ -22,23 +22,23 @@ This allows for more flexibility on how ESLint is run. This action is agnostic e
 
 ## Inputs
 
-| Name | Description | Required | Default Value |
-|---|---|---|---|
-| `GITHUB_TOKEN` | The [`GITHUB_TOKEN` secret](https://docs.github.com/en/actions/configuring-and-managing-workflows/authenticating-with-the-github_token#about-the-github_token-secret) | No | `${{ github.token }}` |
-| `report-json` | Path or [glob pattern](https://github.com/actions/toolkit/tree/master/packages/glob) to locate the ESLint report JSON file. Use multiple lines to specify multiple glob patterns. | No | `eslint_report.json` |
-| `only-pr-files` | Only annotate files changed when run on the `pull_request` event | No | `true` |
-| `fail-on-warning` | Fail the GitHub Action when ESLint warnings are detected. Set to `true` to enable. | No | `false` |
-| `fail-on-error` | Whether to fail the Github action when ESLint errors are detected. If set to false, the check that is created will still fail on ESLint errors. | No | `true` |
-| `check-name` | The name of the GitHub status check created. | No | `ESLint Report Analysis` |
-| `markdown-report-on-step-summary` | Whether to show a markdown report in the step summary. | No | `false` |
+| Name                              | Description                                                                                                                                                                       | Required | Default Value            |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------ |
+| `GITHUB_TOKEN`                    | The [`GITHUB_TOKEN` secret](https://docs.github.com/en/actions/configuring-and-managing-workflows/authenticating-with-the-github_token#about-the-github_token-secret)             | No       | `${{ github.token }}`    |
+| `report-json`                     | Path or [glob pattern](https://github.com/actions/toolkit/tree/master/packages/glob) to locate the ESLint report JSON file. Use multiple lines to specify multiple glob patterns. | No       | `eslint_report.json`     |
+| `only-pr-files`                   | Only annotate files changed when run on the `pull_request` event                                                                                                                  | No       | `true`                   |
+| `fail-on-warning`                 | Fail the GitHub Action when ESLint warnings are detected. Set to `true` to enable.                                                                                                | No       | `false`                  |
+| `fail-on-error`                   | Whether to fail the Github action when ESLint errors are detected. If set to false, the check that is created will still fail on ESLint errors.                                   | No       | `true`                   |
+| `check-name`                      | The name of the GitHub status check created.                                                                                                                                      | No       | `ESLint Report Analysis` |
+| `markdown-report-on-step-summary` | Whether to show a markdown report in the step summary.                                                                                                                            | No       | `false`                  |
 
 ## Outputs
 
-| Name | Description |
-|---|---|
-| `summary` | A short description of the error and warning count |
-| `errorCount` | The amount of errors ESLint reported on |
-| `warningCount` | The amount of warnings ESLint reported on |
+| Name           | Description                                        |
+| -------------- | -------------------------------------------------- |
+| `summary`      | A short description of the error and warning count |
+| `errorCount`   | The amount of errors ESLint reported on            |
+| `warningCount` | The amount of warnings ESLint reported on          |
 
 ## Usage Example
 
@@ -76,7 +76,7 @@ jobs:
       - name: Annotate Code Linting Results
         uses: ataylorme/eslint-annotate-action@v2
         with:
-          report-json: "eslint_report.json"
+          report-json: 'eslint_report.json'
       # OPTIONAL: save a copy of the usage report for download or use in another job
       # - name: Upload ESLint report
       #   uses: actions/upload-artifact@v3
@@ -85,3 +85,16 @@ jobs:
       #     path: eslint_report.json
       #     retention-days: 5
 ```
+
+## Development
+
+```sh
+npm ci
+npm run lint-tools   # once per machine: pinned actionlint, shellcheck, zizmor and gitleaks
+npm run check        # every static check; npm run check -- --changed for this branch's files
+npm run fix          # eslint --fix, prettier --write and a dist/ rebuild, then the check
+npm test
+```
+
+[docs/static-checks.md](docs/static-checks.md) lists the tools, suppressions and hooks. Commit
+`dist/` with any change to `src/`: CI fails when it differs from a fresh build.

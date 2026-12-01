@@ -12,10 +12,10 @@ name: Semgrep
 
 on:
   push:
-    branches: [ "v3" ]
+    branches: ['v3']
   pull_request:
     # The branches below must be a subset of the branches above
-    branches: [ "v3" ]
+    branches: ['v3']
   schedule:
     - cron: '23 2 * * 1'
 
@@ -31,14 +31,16 @@ jobs:
     name: Scan
     runs-on: ubuntu-latest
     container:
-      # A Docker image with Semgrep installed. Do not change this.
-      image: semgrep/semgrep
+      # The Semgrep image, pinned by digest (zizmor unpinned-images). Update the tag and digest together.
+      image: semgrep/semgrep:1.186.0@sha256:6e1b04340e60e910fbb4ddbf3c857ab0918f064417ad5ac530014ccb3cf8c8f1
 
     # Skip any PR created by dependabot to avoid permission issues:
     if: (github.actor != 'dependabot[bot]')
     steps:
       # Checkout project source
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v3
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
 
       # Scan code using project's configuration on https://semgrep.dev/manage
       - run: semgrep ci --sarif > semgrep.sarif

@@ -2,15 +2,14 @@ import * as core from '@actions/core'
 import {context} from '@actions/github'
 import {Octokit} from '@octokit/action'
 import type {pullRequestWebhook} from './types'
-import type {OctokitOptions} from '@octokit/core'
 
-export const cwd = process.cwd()
+const cwd = process.cwd()
 
 const areTesting = process.env.NODE_ENV === 'test'
 
 const isGitHubActions = process.env.GITHUB_ACTIONS
 
-const octokitParams: OctokitOptions = areTesting ? {authStrategy: undefined} : {}
+const octokitParams: ConstructorParameters<typeof Octokit>[0] = areTesting ? {authStrategy: undefined} : {}
 const octokit = new Octokit(octokitParams)
 
 // If this is a pull request, store the context
