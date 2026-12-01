@@ -41,7 +41,7 @@ repo_path() { # repo_path CALLER_DIR PATH
     let real
     try { real = fs.realpathSync(path.resolve(from, p)) } catch { console.error(`no such file: ${p}`); process.exit(2) }
     const rel = path.relative(root, real)
-    if (rel.startsWith("..") || path.isAbsolute(rel)) { console.error(`not in the repo: ${p}`); process.exit(2) }
+    if (rel === ".." || rel.startsWith(".." + path.sep) || path.isAbsolute(rel)) { console.error(`not in the repo: ${p}`); process.exit(2) }
     console.log(rel || ".")
   ' "$root" "$1" "$2"
 }

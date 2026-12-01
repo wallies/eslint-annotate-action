@@ -29,7 +29,7 @@ if [ "$status" -eq 1 ]; then
   exit 2
 elif [ "$status" -ne 0 ]; then
   # Not a finding, but the agent should know the file was not checked (exit 2 reaches it).
-  echo "scripts/check.sh could not check $file: $out" >&2
+  echo "scripts/check.sh could not check $file (exit $status): $out" >&2
   exit 2
 fi
 exit 0
