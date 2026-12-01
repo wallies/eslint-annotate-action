@@ -34,6 +34,7 @@ note() { echo "check: $*" >&2; }
 # realpath has no -m or --relative-to. Prints `.` for the root; fails for a path outside the repo
 # or one that does not exist.
 repo_path() { # repo_path CALLER_DIR PATH
+  # shellcheck disable=SC2016 # the single-quoted text is JavaScript; ${p} is a JS template literal
   node -e '
     const fs = require("fs"), path = require("path")
     const [root, from, p] = process.argv.slice(1)
