@@ -1,6 +1,6 @@
 # ESLint Annotate from Report JSON
 
-## Version `4.0.0`
+## Version `4.0.1`
 
 ## Description
 
@@ -77,7 +77,7 @@ jobs:
         # Continue to the next step even if this fails
         continue-on-error: true
       - name: Annotate Code Linting Results
-        uses: wallies/eslint-annotate-action@40283681315de52c707179f7f47b688aaa35af17 # v4.0.0
+        uses: wallies/eslint-annotate-action@454f6ced5e6e1f7d932daa8575ec4b6ca4734532 # v4.0.1
         with:
           report-json: 'eslint_report.json'
       # OPTIONAL: save a copy of the usage report for download or use in another job
