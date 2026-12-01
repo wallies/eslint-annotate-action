@@ -76,9 +76,12 @@ const formatters = {
         return
       }
       if (line.startsWith('[')) return problems.push(`${at}: only [extend] and [[allowlists]] tables are allowed`)
-      const match = /^([A-Za-z]+)\s*=\s*(.+)$/.exec(line)
-      if (!match) return problems.push(`${at}: expected a bare key = value on one line`)
-      const [, key, value] = match
+      // `key = value` split at the first `=` (no regex over the whole line); a bare key is letters only.
+      const eq = line.indexOf('=')
+      const key = line.slice(0, Math.max(eq, 0)).trim()
+      const value = line.slice(eq + 1).trim()
+      const isBareKey = key.length > 0 && [...key].every((c) => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
+      if (eq < 0 || !isBareKey || !value) return problems.push(`${at}: expected a bare key = value on one line`)
       // A ''' or """ string left open runs onto the next lines, which this line-based guard cannot read.
       const opens = (quote) => (value.split(quote).length - 1) % 2 === 1
       if (opens("'''") || opens('"""')) return problems.push(`${at}: multi-line strings are not allowed`)
