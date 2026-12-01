@@ -2,33 +2,40 @@ name: 'ESLint Annotate from Report JSON'
 description: 'Annotates pull request diffs with warnings and errors from an ESLint report JSON file.'
 inputs:
   GITHUB_TOKEN:
-    description: "The 'GITHUB_TOKEN' secret"
+    description: "Token for creating the check run (needs checks: write). Don't also set GITHUB_TOKEN under env: for this step, job or workflow."
     default: ${{ github.token }}
-    required: true
+    required: false
   report-json:
     description: 'Path or glob pattern to locate the ESLint report JSON file'
     default: 'eslint_report.json'
     required: false
   only-pr-files:
-    description: "Only annotate files changed when run on the 'pull_request' event"
+    description: "On the 'pull_request' event, only annotate (and count) files changed in the pull request"
     default: 'true'
     required: false
   fail-on-warning:
-    description: "Fail the GitHub Action when ESLint warnings are detected. Set to 'true' to enable."
+    description: "Fail the check run and the action when ESLint reports warnings. When 'true', errors also fail the action, whatever fail-on-error says."
     default: 'false'
     required: false
   fail-on-error:
-    description: 'Whether to fail the Github action when ESLint errors are detected. If set to false, the check that is created will still fail on ESLint errors.'
+    description: "Fail the action when ESLint reports errors. When 'false' (and fail-on-warning is 'false'), the action passes but the check run it creates still fails."
     default: 'true'
     required: false
   check-name:
-    description: 'The name of the GitHub status check created.'
+    description: 'The name of the GitHub check run created.'
     default: 'ESLint Report Analysis'
     required: false
   markdown-report-on-step-summary:
-    description: 'Whether to show a markdown report in the step summary.'
+    description: "Add a markdown report of the errors and warnings to the step summary and to the check run's details."
     default: 'false'
     required: false
+outputs:
+  summary:
+    description: 'A short description of the error and warning count'
+  errorCount:
+    description: 'The number of ESLint errors, counting only pull request changed files when only-pr-files applies'
+  warningCount:
+    description: 'The number of ESLint warnings, counting only pull request changed files when only-pr-files applies'
 runs:
   using: 'node24'
   main: 'dist/index.js'
