@@ -1,6 +1,6 @@
 # ESLint Annotate from Report JSON
 
-## Version `3.0.0`
+## Version `4.0.0`
 
 ## Description
 
@@ -52,13 +52,16 @@ on: [pull_request]
 jobs:
   node_test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write # the action creates a check run with the annotations
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v6
       - name: Setup Node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-          node-version: 16
+          node-version: 24
           cache: 'npm'
       - name: Install Node Dependencies
         run: npm ci
@@ -74,12 +77,12 @@ jobs:
         # Continue to the next step even if this fails
         continue-on-error: true
       - name: Annotate Code Linting Results
-        uses: wallies/eslint-annotate-action@main
+        uses: wallies/eslint-annotate-action@v4.0.0
         with:
           report-json: 'eslint_report.json'
       # OPTIONAL: save a copy of the usage report for download or use in another job
       # - name: Upload ESLint report
-      #   uses: actions/upload-artifact@v3
+      #   uses: actions/upload-artifact@v7
       #   with:
       #     name: eslint_report.json
       #     path: eslint_report.json
