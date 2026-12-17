@@ -48,4 +48,4 @@ jobs:
       - name: Scan the repo (dependencies, misconfigurations, secrets)
         run: >-
           trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --exit-code 1
-          --no-progress --skip-version-check .
+          --no-progress --skip-version-check --disable-telemetry .
