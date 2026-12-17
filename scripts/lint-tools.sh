@@ -78,12 +78,17 @@ _install_tool() (
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
   echo "lint-tools: downloading $tool from $url" >&2
-  curl -fsSL --connect-timeout 20 --max-time 300 -o "$tmp/archive.tar.gz" "$url"
+  # Explicit checks: set -e does not apply here when the caller runs this under `||`.
+  # --retry covers the 5xx a release download sometimes gets.
+  if ! curl -fsSL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 300 -o "$tmp/archive.tar.gz" "$url"; then
+    echo "lint-tools: download failed: $url" >&2
+    exit 2
+  fi
   if [ "$(_sha256 "$tmp/archive.tar.gz")" != "$sha" ]; then
     echo "lint-tools: sha256 mismatch for $url" >&2
     exit 2
   fi
-  tar -xzf "$tmp/archive.tar.gz" -C "$tmp" "$member"
+  tar -xzf "$tmp/archive.tar.gz" -C "$tmp" "$member" || exit 2
   mkdir -p "$(dirname "$dest")"
   install -m 0755 "$tmp/$member" "$dest"
 )
