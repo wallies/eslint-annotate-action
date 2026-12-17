@@ -19,9 +19,8 @@ jobs:
 
     permissions:
       contents: 'read'
-      pull-requests: 'write'
-      id-token: 'write'
-      checks: 'write'
+      pull-requests: 'read' # the action lists the PR's changed files
+      checks: 'write' # the action creates its check run
 
     steps:
       - name: Harden Runner
@@ -89,8 +88,7 @@ jobs:
     permissions:
       contents: 'read' # for actions/checkout to fetch code
       pull-requests: 'write' # to add comments in pull request
-      id-token: 'write'
-      checks: 'write'
+      checks: 'write' # action-check-typescript's check run
 
     steps:
       - name: Harden Runner
@@ -149,11 +147,9 @@ jobs:
   node_test:
     needs: [eslint, typescript-lint]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: 'read'
-      pull-requests: 'write'
-      id-token: 'write'
-      checks: 'write'
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0

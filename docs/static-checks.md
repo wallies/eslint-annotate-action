@@ -39,9 +39,10 @@ crash), even when another tool found something.
 | shellcheck | `scripts/lint-tools.sh`  | `*.sh`                                                        | -                                |
 | dist       | ncc, `package-lock.json` | `dist/` must equal a fresh build of `src/` (full check only)  | -                                |
 | gitleaks   | `scripts/lint-tools.sh`  | staged changes; a PR's commits in CI                          | `.gitleaks.toml`                 |
+| trivy      | `scripts/lint-tools.sh`  | CVEs in `package-lock.json`, misconfigurations, secrets (CI)  | `.trivyignore.yaml` if needed    |
 
 `scripts/lint-tools.sh` installs a binary only from an archive whose sha256 matches its table. The
-checksums for actionlint and gitleaks match their releases' checksum files; shellcheck and zizmor
+checksums for actionlint, gitleaks and trivy match their releases' checksum files; shellcheck and zizmor
 publish none, so their archives were hashed.
 
 ## Runtimes
@@ -116,6 +117,9 @@ Every suppression names the rule and gives a reason.
   PR or a push adds, so a secret added and removed again in the same PR is still found. It uses the
   base's script and config (above). When a push's `before` commit is gone (a force-push), it scans
   only the pushed commit and warns.
+- `.github/workflows/trivy.yml` runs `trivy fs` over the repo on every PR, on `main` and weekly,
+  and fails on a HIGH or CRITICAL finding. `npm run lint-tools -- trivy` installs it locally (it
+  is not in the default set: the binary is large).
 - A Dependabot PR that changes the bundle (a runtime dependency, ncc or TypeScript) fails
   `dist/stale` until someone runs `npm run build` and commits `dist/`.
 - `.github/workflows/nodejs.yml` keeps the unit tests, the build, and the job that runs this action

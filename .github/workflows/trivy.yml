@@ -1,0 +1,51 @@
+name: Trivy
+
+# trivy (pinned and checksum-verified by scripts/lint-tools.sh) over the repo: known CVEs in
+# package-lock.json, misconfigurations and committed secrets. HIGH and CRITICAL findings fail the
+# run; suppress one only in a .trivyignore.yaml entry with a statement giving the reason. The weekly
+# run catches CVEs published after the lockfile last changed. docs/static-checks.md.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          disable-sudo: true
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            ghcr.io:443
+            mirror.gcr.io:443
+            objects.githubusercontent.com:443
+            pkg-containers.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned trivy
+        env:
+          LINT_TOOLS_DIR: ${{ runner.temp }}/lint-tools
+        run: |
+          scripts/lint-tools.sh trivy
+          source scripts/lint-tools.sh
+          dirname "$TRIVY" >> "$GITHUB_PATH"
+
+      - name: Scan the repo (dependencies, misconfigurations, secrets)
+        run: >-
+          trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --exit-code 1
+          --no-progress --skip-version-check .
