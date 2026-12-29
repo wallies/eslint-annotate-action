@@ -8,6 +8,12 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: check-agent-config
+        name: agent-config.lock
+        entry: node scripts/check-agent-config.mjs
+        language: system
+        pass_filenames: false
+        always_run: true
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:

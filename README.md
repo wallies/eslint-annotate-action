@@ -1,6 +1,6 @@
 # ESLint Annotate from Report JSON
 
-## Version `4.0.1`
+## Version `4.0.3`
 
 ## Description
 
@@ -61,6 +61,7 @@ jobs:
     permissions:
       contents: read
       checks: write # the action creates a check run with the annotations
+      pull-requests: read # the action lists the pull request's changed files
 
     steps:
       - uses: actions/checkout@v6
@@ -73,8 +74,6 @@ jobs:
         run: npm ci
         env:
           CI: TRUE
-      - name: Test Code Linting
-        run: npm run lint
       - name: Save Code Linting Report JSON
         # npm script for ESLint
         # eslint --output-file eslint_report.json --format json src
@@ -83,7 +82,7 @@ jobs:
         # Continue to the next step even if this fails
         continue-on-error: true
       - name: Annotate Code Linting Results
-        uses: wallies/eslint-annotate-action@454f6ced5e6e1f7d932daa8575ec4b6ca4734532 # v4.0.1
+        uses: wallies/eslint-annotate-action@<full commit SHA of the release> # v4.0.3
         with:
           report-json: 'eslint_report.json'
       # OPTIONAL: save a copy of the usage report for download or use in another job

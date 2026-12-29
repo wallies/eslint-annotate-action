@@ -68,12 +68,14 @@ fi
 
 # Read attributes from the empty tree, and give every path the `diff` attribute, so neither a
 # `-diff`/`binary` attribute nor binary-looking content (a NUL byte) hides a file from the diffs
-# gitleaks parses. Keep colour out of those diffs too. GIT_ATTR_SOURCE needs git 2.40 or newer.
+# gitleaks parses. Keep colour out of those diffs too: gitleaks finds nothing in a coloured diff,
+# and color.diff overrides color.ui. The settings go last in GIT_CONFIG_PARAMETERS, where `git -c`
+# puts its own, so not even `git -c color.diff=always commit` overrides them.
+# GIT_ATTR_SOURCE needs git 2.40 or newer.
 printf '* diff\n' >"$tmp/attributes"
 GIT_ATTR_SOURCE=$(git hash-object -t tree /dev/null) || { note "git failed"; exit 2; }
-export GIT_ATTR_SOURCE GIT_CONFIG_COUNT=2 \
-  GIT_CONFIG_KEY_0=color.ui GIT_CONFIG_VALUE_0=never \
-  GIT_CONFIG_KEY_1=core.attributesFile GIT_CONFIG_VALUE_1="$tmp/attributes"
+export GIT_ATTR_SOURCE
+export GIT_CONFIG_PARAMETERS="${GIT_CONFIG_PARAMETERS:+$GIT_CONFIG_PARAMETERS }'color.diff'='never' 'core.attributesFile'='$tmp/attributes'"
 git_version=$(git version | sed -nE 's/^git version ([0-9]+)\.([0-9]+).*/\1 \2/p')
 read -r git_major git_minor <<<"$git_version"
 if [ "${git_major:-0}" -lt 2 ] || { [ "${git_major:-0}" -eq 2 ] && [ "${git_minor:-0}" -lt 40 ]; }; then

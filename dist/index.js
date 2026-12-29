@@ -107635,7 +107635,8 @@ function getAnalyzedReport(files) {
     for (const file of files) {
         // Get the file path and any warning/error messages
         const { filePath, messages } = file;
-        getAnalyzedReport_core.info(`Analyzing ${filePath}`);
+        // One line without `##[`: a crafted file name must not start a workflow command in the log
+        getAnalyzedReport_core.info(`Analyzing ${filePath.replace(/[\r\n]+/g, ' ').replace(/##\[/g, '## [')}`);
         // Skip files with no error or warning messages
         if (!messages.length) {
             continue;

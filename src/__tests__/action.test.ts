@@ -162,6 +162,15 @@ it.each([
   expect(Buffer.byteLength(last?.output?.text ?? '')).toBeLessThanOrEqual(65535)
 })
 
+it('keeps workflow commands in a file name out of the log', async () => {
+  const report = [{filePath: 'x\n::stop-commands::pwn\r##[error]forged', messages: [], errorCount: 0, warningCount: 0}]
+  fs.writeFileSync(path.join(workspace, 'eslint_report.json'), JSON.stringify(report))
+  const {output} = await runAction()
+  expect(output).toContain('Analyzing x ::stop-commands::pwn')
+  expect(output).not.toMatch(/^::stop-commands::/m)
+  expect(output).not.toContain('##[')
+})
+
 describe('a .env file in the workspace', () => {
   it('cannot send the token through a proxy', async () => {
     let proxied = 0

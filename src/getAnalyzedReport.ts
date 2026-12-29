@@ -26,7 +26,8 @@ export default function getAnalyzedReport(files: ESLintReport): AnalyzedESLintRe
     // Get the file path and any warning/error messages
     const {filePath, messages} = file
 
-    core.info(`Analyzing ${filePath}`)
+    // One line without `##[`: a crafted file name must not start a workflow command in the log
+    core.info(`Analyzing ${filePath.replace(/[\r\n]+/g, ' ').replace(/##\[/g, '## [')}`)
 
     // Skip files with no error or warning messages
     if (!messages.length) {
