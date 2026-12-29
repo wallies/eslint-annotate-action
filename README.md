@@ -82,7 +82,7 @@ jobs:
         # Continue to the next step even if this fails
         continue-on-error: true
       - name: Annotate Code Linting Results
-        uses: wallies/eslint-annotate-action@<full commit SHA of the release> # v4.0.3
+        uses: wallies/eslint-annotate-action@865603e09f1763896279eb90e889da9f22c5f5a0 # v4.0.3
         with:
           report-json: 'eslint_report.json'
       # OPTIONAL: save a copy of the usage report for download or use in another job
