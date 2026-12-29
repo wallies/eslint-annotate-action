@@ -36,8 +36,7 @@
     "@actions/core": "^3.0.1",
     "@actions/github": "^9.1.1",
     "@actions/glob": "^0.6.1",
-    "@octokit/action": "^8.0.4",
-    "dotenv": "^18.0.10"
+    "@octokit/action": "^8.0.4"
   },
   "type": "module",
   "engines": {

@@ -40,6 +40,12 @@ This allows for more flexibility on how ESLint is run. This action is agnostic e
 | `errorCount`   | The number of ESLint errors, counting only pull request changed files when `only-pr-files` applies   |
 | `warningCount` | The number of ESLint warnings, counting only pull request changed files when `only-pr-files` applies |
 
+## When the action fails
+
+- ESLint reported errors (or warnings), as `fail-on-error` and `fail-on-warning` say.
+- No file matches `report-json`, for example because ESLint crashed before writing it.
+- A GitHub API call failed. The one exception is a token that may not create a check run, as in pull requests from forks: the action then warns, adds no annotations, and passes or fails on the lint result alone.
+
 ## Usage Example
 
 In `.github/workflows/nodejs.yml`:
