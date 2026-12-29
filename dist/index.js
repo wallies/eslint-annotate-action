@@ -98137,13 +98137,6 @@ module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("events");
 
 /***/ }),
 
-/***/ 9896:
-/***/ ((module) => {
-
-module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("fs");
-
-/***/ }),
-
 /***/ 8611:
 /***/ ((module) => {
 
@@ -98333,13 +98326,6 @@ module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("node:zlib");
 
 /***/ }),
 
-/***/ 857:
-/***/ ((module) => {
-
-module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("os");
-
-/***/ }),
-
 /***/ 6928:
 /***/ ((module) => {
 
@@ -98361,30 +98347,10 @@ module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("tls");
 
 /***/ }),
 
-/***/ 7016:
-/***/ ((module) => {
-
-module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("url");
-
-/***/ }),
-
 /***/ 9023:
 /***/ ((module) => {
 
 module.exports = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("util");
-
-/***/ }),
-
-/***/ 8230:
-/***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
-
-var j=(e,n)=>()=>{try{return n||e((n={exports:{}}).exports,n),n.exports}catch(t){throw n=0,t}};var R=j((Z,N)=>{function T(e){return typeof e=="string"?!["false","0","no","off",""].includes(e.toLowerCase()):!!e}function U(e=process.env){let n={};for(let t of["ENCODING","PATH","QUIET","DEBUG","OVERRIDE","FAST"]){let r=e[`DOTENV_${t}`]!=null?e[`DOTENV_${t}`]:e[`DOTENV_CONFIG_${t}`];r!=null&&(n[t.toLowerCase()]=t==="ENCODING"||t==="PATH"?r:T(r))}return n}N.exports={parseBoolean:T,optionsFromEnv:U}});var P=j((ee,b)=>{var F=__nccwpck_require__(9896),_=__nccwpck_require__(6928),B=__nccwpck_require__(857),{URL:L,fileURLToPath:Q}=__nccwpck_require__(7016),{parseBoolean:$,optionsFromEnv:I}=R(),G=/(?:^|^)\s*(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'|\s*"(?:\\"|[^"])*"|\s*`(?:\\`|[^`])*`|[^#\r\n]+)?\s*(?:#.*)?(?:$|$)/mg,y=new Uint8Array(256);for(let e=48;e<=57;e++)y[e]=1;for(let e=65;e<=90;e++)y[e]=1;for(let e=97;e<=122;e++)y[e]=1;y[45]=1;y[46]=1;y[95]=1;function H(e){let n={},t=e.toString();t=t.replace(/\r\n?/mg,`
-`);let r;for(;(r=G.exec(t))!=null;){let o=r[1],i=r[2]||"";i=i.trim();let c=i[0];i=i.replace(/^(['"`])([\s\S]*)\1$/mg,"$2"),c==='"'&&(i=i.replace(/\\n/g,`
-`),i=i.replace(/\\r/g,"\r")),n[o]=i}return n}function g(e){return e<=32?e===32||e>=9&&e<=13:e>=160&&(e===160||e===5760||e>=8192&&e<=8202||e===8232||e===8233||e===8239||e===8287||e===12288||e===65279)}function O(e){return e===10||e===8232||e===8233}function V(e){let n={},t=typeof e=="string"?e:e.toString();t.indexOf("\r")!==-1&&(t=t.replace(/\r\n?/g,`
-`));let r=t.length,o=0;for(;o<r;){let i=t.charCodeAt(o);for(;o<r&&g(i);)o++,i=t.charCodeAt(o);if(o>=r)break;if(i===35){for(;o<r&&!O(t.charCodeAt(o));)o++;continue}let c=-1;if(i===101&&o+6<r&&t.charCodeAt(o+1)===120&&t.charCodeAt(o+2)===112&&t.charCodeAt(o+3)===111&&t.charCodeAt(o+4)===114&&t.charCodeAt(o+5)===116){let u=t.charCodeAt(o+6);if(g(u)){let s=o+7;for(;s<r&&g(t.charCodeAt(s));)s++;y[t.charCodeAt(s)]&&(c=o+6,o=s)}else i=t.charCodeAt(o)}let E=o,p=0;for(;o<r&&(p=t.charCodeAt(o),y[p]);)o++;if(o===E){for(;o<r&&!O(t.charCodeAt(o));)o++;continue}let k=t.slice(E,o),D=o;if(o>=r&&(p=0),g(p))do o++,p=o<r?t.charCodeAt(o):0;while(g(p));if(p===61)o++;else if(p===58&&o===D&&o+1<r&&g(t.charCodeAt(o+1)))o+=2;else{for(o=c===-1?D:c;o<r&&!O(t.charCodeAt(o));)o++;continue}let d=o,l=o;for(;l<r&&g(t.charCodeAt(l));)l++;let C=t.charCodeAt(l),a,q=!1;if(C===39||C===34||C===96){let u=t[l],s=t.indexOf(u,l+1),f=-1,h=-1;for(;s!==-1;){let x=t.charCodeAt(s-1)===92,w=s+1;for(;w<r&&!O(t.charCodeAt(w))&&g(t.charCodeAt(w));)w++;if((w===r||O(t.charCodeAt(w))||t.charCodeAt(w)===35)&&(f=s,h=w),!x)break;s=t.indexOf(u,s+1)}if(f!==-1){if(a=t.slice(l+1,f),o=h,t.charCodeAt(o)===35)for(;o<r&&!O(t.charCodeAt(o));)o++;q=!0}}if(!q){let u=t.indexOf(`
-`,d);u===-1&&(u=r);let s;if(r<4096)s=t.indexOf("#",d),(s===-1||s>u)&&(s=u);else for(s=d;s<u&&t.charCodeAt(s)!==35;)s++;let f=d,h=s;for(;f<h&&g(t.charCodeAt(f));)f++;for(;h>f&&g(t.charCodeAt(h-1));)h--;let x=t.charCodeAt(f);if(a=t.slice(f,h),a.includes("\u2028")||a.includes("\u2029")?a=a.replace(/^(['"`])([\s\S]*)\1$/mg,"$2"):h-f>=2&&(x===39||x===34||x===96)&&t.charCodeAt(h-1)===x&&(a=t.slice(f+1,h-1)),o=s,s<u)for(;o<r&&!O(t.charCodeAt(o));)o++}C===34&&(q||l<o)&&a.indexOf("\\")!==-1&&(a=a.replace(/\\n/g,`
-`).replace(/\\r/g,"\r")),n[k]=a}return n}function J(e,n){return n&&$(n.fast)?V(e):H(e)}function v(e){console.log(`\u2506 ${e}`)}function W(e){console.error(`\u25C7 ${e}`)}function S(e){return e[0]==="~"?_.join(B.homedir(),e.slice(1)):e}function K(e={}){let n={...e};for(let t of Object.keys(n))n[t]===void 0&&delete n[t];return{...I(),...n}}function M(e){e=K(e);let n=_.resolve(process.cwd(),".env"),t="utf8",r=process.env;e&&e.processEnv!=null&&(r=e.processEnv);let o=$(e&&e.debug);e&&e.encoding?t=e.encoding:o&&v("no encoding is specified (UTF-8 is used by default)");let i=[n];if(e&&e.path)if(!Array.isArray(e.path))i=[S(e.path)];else{i=[];for(let d of e.path)i.push(S(d))}let c,E={},p={fast:e.fast};for(let d of i)try{let l=A.parse(F.readFileSync(d,{encoding:t}),p);A.populate(E,l,e)}catch(l){o&&v(`failed to load ${d} ${l.message}`),c=l}let k=A.populate(r,E,e),D=$(Object.prototype.hasOwnProperty.call(e,"quiet")?e.quiet:I(r).quiet);if(o||!D){let d=Object.keys(k).length,l=[];for(let C of i)try{let a=_.relative(process.cwd(),C instanceof L?Q(C):C);l.push(a)}catch(a){o&&v(`failed to load ${C} ${a.message}`),c=a}W(`injected env (${d}) from ${l.join(",")}`)}return c?{parsed:E,error:c}:{parsed:E}}function Y(e){return A.configDotenv(e)}function z(e,n,t={}){let r=$(t&&t.debug),o=$(t&&t.override),i={};if(e===null||typeof e!="object"||n===null||typeof n!="object"){let c=new Error("OBJECT_REQUIRED: Please check the processEnv argument being passed to populate");throw c.code="OBJECT_REQUIRED",c}for(let c of Object.keys(n))Object.prototype.hasOwnProperty.call(e,c)?(o===!0&&(e[c]=n[c],i[c]=n[c]),r&&v(o===!0?`"${c}" is already defined and WAS overwritten`:`"${c}" is already defined and was NOT overwritten`)):(e[c]=n[c],i[c]=n[c]);return i}var A={configDotenv:M,config:Y,parse:J,populate:z};b.exports.configDotenv=A.configDotenv;b.exports.config=A.config;b.exports.parse=A.parse;b.exports.populate=A.populate;b.exports=A});var m=P();module.exports=m;module.exports.config=m.config;module.exports.configDotenv=m.configDotenv;module.exports.parse=m.parse;module.exports.populate=m.populate;
-
 
 /***/ })
 
@@ -98555,17 +98521,8 @@ __nccwpck_require__.d(core_namespaceObject, {
   warning: () => (warning)
 });
 
-// EXTERNAL MODULE: ./node_modules/dotenv/dist/index.cjs
-var dist = __nccwpck_require__(8230);
-;// CONCATENATED MODULE: ./src/loadEnv.ts
-// Imported first from index.ts: ES module imports are evaluated before the importing
-// module's body, so loading .env anywhere later would run after @actions/github has
-// already read GITHUB_* into its context.
-
-(0,dist.config)({ quiet: true, override: false });
-
-// EXTERNAL MODULE: external "os"
-var external_os_ = __nccwpck_require__(857);
+;// CONCATENATED MODULE: external "os"
+const external_os_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("os");
 ;// CONCATENATED MODULE: ./node_modules/@actions/core/lib/utils.js
 // We use any as a valid input type
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -98640,7 +98597,7 @@ function toCommandProperties(annotationProperties) {
  */
 function issueCommand(command, properties, message) {
     const cmd = new Command(command, properties, message);
-    process.stdout.write(cmd.toString() + external_os_.EOL);
+    process.stdout.write(cmd.toString() + external_os_namespaceObject.EOL);
 }
 function issue(name, message = '') {
     issueCommand(name, {}, message);
@@ -98696,9 +98653,9 @@ function escapeProperty(s) {
 //# sourceMappingURL=command.js.map
 ;// CONCATENATED MODULE: external "crypto"
 const external_crypto_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("crypto");
-// EXTERNAL MODULE: external "fs"
-var external_fs_ = __nccwpck_require__(9896);
-var external_fs_default = /*#__PURE__*/__nccwpck_require__.n(external_fs_);
+;// CONCATENATED MODULE: external "fs"
+const external_fs_namespaceObject = __WEBPACK_EXTERNAL_createRequire(import.meta.url)("fs");
+var external_fs_default = /*#__PURE__*/__nccwpck_require__.n(external_fs_namespaceObject);
 ;// CONCATENATED MODULE: ./node_modules/@actions/core/lib/file-command.js
 // For internal use, subject to change.
 // We use any as a valid input type
@@ -98712,10 +98669,10 @@ function issueFileCommand(command, message) {
     if (!filePath) {
         throw new Error(`Unable to find environment variable for file command ${command}`);
     }
-    if (!external_fs_.existsSync(filePath)) {
+    if (!external_fs_namespaceObject.existsSync(filePath)) {
         throw new Error(`Missing file at path: ${filePath}`);
     }
-    external_fs_.appendFileSync(filePath, `${toCommandValue(message)}${external_os_.EOL}`, {
+    external_fs_namespaceObject.appendFileSync(filePath, `${toCommandValue(message)}${external_os_namespaceObject.EOL}`, {
         encoding: 'utf8'
     });
 }
@@ -98731,7 +98688,7 @@ function prepareKeyValueMessage(key, value) {
     if (convertedValue.includes(delimiter)) {
         throw new Error(`Unexpected input: value should not contain the delimiter "${delimiter}"`);
     }
-    return `${key}<<${delimiter}${external_os_.EOL}${convertedValue}${external_os_.EOL}${delimiter}`;
+    return `${key}<<${delimiter}${external_os_namespaceObject.EOL}${convertedValue}${external_os_namespaceObject.EOL}${delimiter}`;
 }
 //# sourceMappingURL=file-command.js.map
 // EXTERNAL MODULE: external "path"
@@ -99697,7 +99654,7 @@ var summary_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _
 };
 
 
-const { access, appendFile, writeFile } = external_fs_.promises;
+const { access, appendFile, writeFile } = external_fs_namespaceObject.promises;
 const SUMMARY_ENV_VAR = 'GITHUB_STEP_SUMMARY';
 const SUMMARY_DOCS_URL = 'https://docs.github.com/actions/using-workflows/workflow-commands-for-github-actions#adding-a-job-summary';
 class Summary {
@@ -99720,7 +99677,7 @@ class Summary {
                 throw new Error(`Unable to find environment variable for $${SUMMARY_ENV_VAR}. Check if your runtime environment supports job summaries.`);
             }
             try {
-                yield access(pathFromEnv, external_fs_.constants.R_OK | external_fs_.constants.W_OK);
+                yield access(pathFromEnv, external_fs_namespaceObject.constants.R_OK | external_fs_namespaceObject.constants.W_OK);
             }
             catch (_a) {
                 throw new Error(`Unable to access summary file: '${pathFromEnv}'. Check if the file has correct read/write permissions.`);
@@ -99816,7 +99773,7 @@ class Summary {
      * @returns {Summary} summary instance
      */
     addEOL() {
-        return this.addRaw(external_os_.EOL);
+        return this.addRaw(external_os_namespaceObject.EOL);
     }
     /**
      * Adds an HTML codeblock to the summary buffer
@@ -100020,7 +99977,7 @@ var io_util_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _
 };
 
 
-const { chmod, copyFile, lstat, mkdir, open: io_util_open, readdir, rename, rm, rmdir, stat, symlink, unlink } = external_fs_.promises;
+const { chmod, copyFile, lstat, mkdir, open: io_util_open, readdir, rename, rm, rmdir, stat, symlink, unlink } = external_fs_namespaceObject.promises;
 // export const {open} = 'fs'
 const IS_WINDOWS = process.platform === 'win32';
 /**
@@ -100047,7 +100004,7 @@ function readlink(fsPath) {
 }
 // See https://github.com/nodejs/node/blob/d0153aee367422d0858105abec186da4dff0a0c5/deps/uv/include/uv/win.h#L691
 const UV_FS_O_EXLOCK = 0x10000000;
-const READONLY = external_fs_.constants.O_RDONLY;
+const READONLY = external_fs_namespaceObject.constants.O_RDONLY;
 function exists(fsPath) {
     return io_util_awaiter(this, void 0, void 0, function* () {
         try {
@@ -100540,13 +100497,13 @@ class ToolRunner extends external_events_.EventEmitter {
     _processLineBuffer(data, strBuffer, onLine) {
         try {
             let s = strBuffer + data.toString();
-            let n = s.indexOf(external_os_.EOL);
+            let n = s.indexOf(external_os_namespaceObject.EOL);
             while (n > -1) {
                 const line = s.substring(0, n);
                 onLine(line);
                 // the rest of the string ...
-                s = s.substring(n + external_os_.EOL.length);
-                n = s.indexOf(external_os_.EOL);
+                s = s.substring(n + external_os_namespaceObject.EOL.length);
+                n = s.indexOf(external_os_namespaceObject.EOL);
             }
             return s;
         }
@@ -100837,7 +100794,7 @@ class ToolRunner extends external_events_.EventEmitter {
                 }
                 const optionsNonNull = this._cloneExecOptions(this.options);
                 if (!optionsNonNull.silent && optionsNonNull.outStream) {
-                    optionsNonNull.outStream.write(this._getCommandString(optionsNonNull) + external_os_.EOL);
+                    optionsNonNull.outStream.write(this._getCommandString(optionsNonNull) + external_os_namespaceObject.EOL);
                 }
                 const state = new ExecState(optionsNonNull, this.toolPath);
                 state.on('debug', (message) => {
@@ -101176,8 +101133,8 @@ const getLinuxInfo = () => platform_awaiter(void 0, void 0, void 0, function* ()
         version
     };
 });
-const platform = external_os_.platform();
-const arch = external_os_.arch();
+const platform = external_os_namespaceObject.platform();
+const arch = external_os_namespaceObject.arch();
 const isWindows = platform === 'win32';
 const isMacOS = platform === 'darwin';
 const isLinux = platform === 'linux';
@@ -101358,7 +101315,7 @@ function setOutput(name, value) {
     if (filePath) {
         return issueFileCommand('OUTPUT', prepareKeyValueMessage(name, value));
     }
-    process.stdout.write(external_os_.EOL);
+    process.stdout.write(external_os_namespaceObject.EOL);
     issueCommand('set-output', { name }, toCommandValue(value));
 }
 /**
@@ -101426,7 +101383,7 @@ function notice(message, properties = {}) {
  * @param message info message
  */
 function info(message) {
-    process.stdout.write(message + external_os_.EOL);
+    process.stdout.write(message + external_os_namespaceObject.EOL);
 }
 /**
  * Begin an output group.
@@ -102030,7 +101987,7 @@ class Pattern {
         }
         // Replace leading `~` segment
         else if (pattern === '~' || pattern.startsWith(`~${external_path_.sep}`)) {
-            homedir = homedir || external_os_.homedir();
+            homedir = homedir || external_os_namespaceObject.homedir();
             external_assert_(homedir, 'Unable to determine HOME directory');
             external_assert_(hasAbsoluteRoot(homedir), `Expected HOME directory to be a rooted path. Actual '${homedir}'`);
             pattern = Pattern.globEscape(homedir) + pattern.substr(1);
@@ -102226,7 +102183,7 @@ class DefaultGlobber {
                 try {
                     // Intentionally using lstat. Detection for broken symlink
                     // will be performed later (if following symlinks).
-                    yield __await(external_fs_.promises.lstat(searchPath));
+                    yield __await(external_fs_namespaceObject.promises.lstat(searchPath));
                 }
                 catch (err) {
                     if (err.code === 'ENOENT') {
@@ -102271,7 +102228,7 @@ class DefaultGlobber {
                     }
                     // Push the child items in reverse
                     const childLevel = item.level + 1;
-                    const childItems = (yield __await(external_fs_.promises.readdir(item.path))).map(x => new SearchState(external_path_.join(item.path, x), childLevel));
+                    const childItems = (yield __await(external_fs_namespaceObject.promises.readdir(item.path))).map(x => new SearchState(external_path_.join(item.path, x), childLevel));
                     stack.push(...childItems.reverse());
                 }
                 // File
@@ -102315,7 +102272,7 @@ class DefaultGlobber {
             if (options.followSymbolicLinks) {
                 try {
                     // Use `stat` (following symlinks)
-                    stats = yield external_fs_.promises.stat(item.path);
+                    stats = yield external_fs_namespaceObject.promises.stat(item.path);
                 }
                 catch (err) {
                     if (err.code === 'ENOENT') {
@@ -102330,12 +102287,12 @@ class DefaultGlobber {
             }
             else {
                 // Use `lstat` (not following symlinks)
-                stats = yield external_fs_.promises.lstat(item.path);
+                stats = yield external_fs_namespaceObject.promises.lstat(item.path);
             }
             // Note, isDirectory() returns false for the lstat of a symlink
             if (stats.isDirectory() && options.followSymbolicLinks) {
                 // Get the realpath
-                const realPath = yield external_fs_.promises.realpath(item.path);
+                const realPath = yield external_fs_namespaceObject.promises.realpath(item.path);
                 // Fixup the traversal chain to match the item level
                 while (traversalChain.length >= item.level) {
                     traversalChain.pop();
@@ -102502,6 +102459,10 @@ function parseReportFile(reportFile) {
 async function eslintJsonReportToJs(reportFile) {
     const globber = await create(reportFile);
     const files = await globber.glob();
+    // No report usually means ESLint crashed, which must not read as "no lint errors"
+    if (!files.length) {
+        throw new Error(`The report-json file "${reportFile}" could not be resolved.`);
+    }
     return files.map(parseReportFile).flat();
 }
 
@@ -102516,12 +102477,12 @@ class Context {
         var _a, _b, _c;
         this.payload = {};
         if (process.env.GITHUB_EVENT_PATH) {
-            if ((0,external_fs_.existsSync)(process.env.GITHUB_EVENT_PATH)) {
-                this.payload = JSON.parse((0,external_fs_.readFileSync)(process.env.GITHUB_EVENT_PATH, { encoding: 'utf8' }));
+            if ((0,external_fs_namespaceObject.existsSync)(process.env.GITHUB_EVENT_PATH)) {
+                this.payload = JSON.parse((0,external_fs_namespaceObject.readFileSync)(process.env.GITHUB_EVENT_PATH, { encoding: 'utf8' }));
             }
             else {
                 const path = process.env.GITHUB_EVENT_PATH;
-                process.stdout.write(`GITHUB_EVENT_PATH ${path} does not exist${external_os_.EOL}`);
+                process.stdout.write(`GITHUB_EVENT_PATH ${path} does not exist${external_os_namespaceObject.EOL}`);
             }
         }
         this.eventName = process.env.GITHUB_EVENT_NAME;
@@ -107591,10 +107552,8 @@ function dist_bundle_getApiBaseUrl() {
 
 
 const cwd = process.cwd();
-const areTesting = process.env.NODE_ENV === 'test';
 const isGitHubActions = process.env.GITHUB_ACTIONS;
-const octokitParams = areTesting ? { authStrategy: undefined } : {};
-const octokit = new dist_bundle_Octokit(octokitParams);
+const octokit = new dist_bundle_Octokit();
 // If this is a pull request, store the context
 // Otherwise, set to false
 const isPullRequest = Object.prototype.hasOwnProperty.call(github_context.payload, 'pull_request');
@@ -107604,9 +107563,6 @@ const pullRequest = isPullRequest
 let sha = github_context.sha;
 if (pullRequest) {
     sha = pullRequest.head.sha;
-}
-if (areTesting) {
-    sha = '8e80ec28fec6ef9763aacbabb452bcb5d92315ca';
 }
 function constants_getBooleanInput(inputName, defaultValue) {
     const inputValue = getInput(inputName) || defaultValue;
@@ -107618,9 +107574,7 @@ function getInputs() {
     const failOnError = constants_getBooleanInput('fail-on-error', 'true');
     const markdownReportOnStepSummary = constants_getBooleanInput('markdown-report-on-step-summary', 'false');
     const checkName = getInput('check-name') || 'ESLint Report Analysis';
-    const reportFile = areTesting
-        ? 'src/__tests__/eslintReport-3-errors.json'
-        : getInput('report-json', { required: true });
+    const reportFile = getInput('report-json', { required: true });
     return {
         onlyChangedFiles,
         failOnWarning,
@@ -107645,8 +107599,8 @@ const getTimestamp = () => {
     GITHUB_WORKSPACE: process.env.GITHUB_WORKSPACE,
     SHA: sha,
     CONTEXT: github_context,
-    OWNER: areTesting ? 'wallies' : github_context.repo.owner,
-    REPO: areTesting ? 'eslint-annotate-github-action' : github_context.repo.repo,
+    OWNER: github_context.repo.owner,
+    REPO: github_context.repo.repo,
     checkName,
     onlyChangedFiles: isPullRequest && onlyChangedFiles,
     reportFile,
@@ -107681,7 +107635,8 @@ function getAnalyzedReport(files) {
     for (const file of files) {
         // Get the file path and any warning/error messages
         const { filePath, messages } = file;
-        getAnalyzedReport_core.info(`Analyzing ${filePath}`);
+        // One line without `##[`: a crafted file name must not start a workflow command in the log
+        getAnalyzedReport_core.info(`Analyzing ${filePath.replace(/[\r\n]+/g, ' ').replace(/##\[/g, '## [')}`);
         // Skip files with no error or warning messages
         if (!messages.length) {
             continue;
@@ -107975,9 +107930,6 @@ async function getPullRequestChangedAnalyzedReport(reportJS) {
         summary += `${analyzedNonPullRequestReport.summary} in files outside of the pull request.`;
         markdown += `\n\n# Non-Pull Request Changed Files ESLint Results:\n**${analyzedNonPullRequestReport.summary}**\n${analyzedNonPullRequestReport.markdown}`;
     }
-    if (markdown.length > 65535) {
-        markdown = markdown.slice(0, 65250) + '\n\n...summary too long, truncated.';
-    }
     return {
         errorCount: analyzedPullRequestReport.errorCount,
         warningCount: analyzedPullRequestReport.warningCount,
@@ -107998,6 +107950,26 @@ async function addSummary(summary) {
     await summary_summary.write();
 }
 
+;// CONCATENATED MODULE: ./src/truncateMarkdown.ts
+// GitHub rejects a check run whose output text is over 65535. Count bytes, which are never fewer
+// than characters, so the limit holds for non-ASCII lint messages too.
+const maxBytes = 65535;
+const truncateMarkdown_notice = '\n\n...summary too long, truncated.';
+/**
+ * Shorten a markdown report to fit in a check run
+ * @param markdown the full markdown report
+ */
+function truncateMarkdown(markdown) {
+    const bytes = Buffer.from(markdown);
+    if (bytes.length <= maxBytes)
+        return markdown;
+    let end = maxBytes - Buffer.byteLength(truncateMarkdown_notice);
+    // Step back over UTF-8 continuation bytes, so a character is never cut in half
+    while ((bytes[end] & 0xc0) === 0x80)
+        end--;
+    return bytes.subarray(0, end).toString() + truncateMarkdown_notice;
+}
+
 ;// CONCATENATED MODULE: ./src/index.ts
 
 
@@ -108010,48 +107982,62 @@ async function addSummary(summary) {
 
 
 const { reportFile: src_reportFile, onlyChangedFiles: src_onlyChangedFiles, failOnError: src_failOnError, failOnWarning: src_failOnWarning, markdownReportOnStepSummary: src_markdownReportOnStepSummary } = constants;
+/**
+ * Open the check run, or return undefined when the token may not create one. Pull requests from
+ * forks get a read-only token, so for them the lint result alone decides whether the action fails.
+ */
+async function openStatusCheckIfAllowed() {
+    try {
+        return await openStatusCheck();
+    }
+    catch (err) {
+        const isReadOnlyToken = err instanceof Error &&
+            'status' in err &&
+            err.status === 403 &&
+            err.message.includes('Resource not accessible by integration');
+        if (!isReadOnlyToken)
+            throw err;
+        warning('The token cannot create a check run (it needs checks: write), so there are no annotations.');
+        return undefined;
+    }
+}
 async function run() {
     info(`Starting analysis of the ESLint report ${src_reportFile.replace(/\n/g, ', ')}. Standby...`);
     const reportJS = await eslintJsonReportToJs(src_reportFile);
     const analyzedReport = src_onlyChangedFiles
         ? await getPullRequestChangedAnalyzedReport(reportJS)
         : getAnalyzedReport(reportJS);
-    const annotations = analyzedReport.annotations;
     const conclusion = analyzedReport.success ? 'success' : 'failure';
+    const markdown = src_markdownReportOnStepSummary ? truncateMarkdown(analyzedReport.markdown) : '';
     info(analyzedReport.summary);
     setOutput('summary', analyzedReport.summary);
     setOutput('errorCount', analyzedReport.errorCount);
     setOutput('warningCount', analyzedReport.warningCount);
-    try {
-        // Create a new, in-progress status check
-        const checkId = await openStatusCheck();
-        // Add all the annotations to the status check
-        await addAnnotationsToStatusCheck(annotations, checkId);
-        // Add report to job summary
-        if (src_markdownReportOnStepSummary) {
-            await addSummary(analyzedReport.markdown);
-        }
-        // Finally, close the GitHub check as completed
-        await closeStatusCheck(conclusion, checkId, analyzedReport.summary, src_markdownReportOnStepSummary ? analyzedReport.markdown : '');
-        // Fail the Action if the report analysis conclusions is failure
-        if ((src_failOnWarning || src_failOnError) && conclusion === 'failure') {
-            setFailed(`${analyzedReport.errorCount} errors and ${analyzedReport.warningCount} warnings`);
-            process.exit(1);
-        }
+    // Create a new, in-progress status check
+    const checkId = await openStatusCheckIfAllowed();
+    // Add all the annotations to the status check
+    if (checkId !== undefined) {
+        await addAnnotationsToStatusCheck(analyzedReport.annotations, checkId);
     }
-    catch (err) {
-        const errorMessage = 'Error creating a status check for the ESLint analysis.';
-        // err only has an error message if it is an instance of Error
-        if (err instanceof Error) {
-            setFailed(err.message ? err.message : errorMessage);
-        }
-        else {
-            setFailed(errorMessage);
-        }
+    // Add report to job summary
+    if (src_markdownReportOnStepSummary) {
+        await addSummary(markdown);
     }
-    // If we got this far things were a success
-    info('ESLint report analysis complete. No errors found!');
-    process.exit(0);
+    // Finally, close the GitHub check as completed
+    if (checkId !== undefined) {
+        await closeStatusCheck(conclusion, checkId, analyzedReport.summary, markdown);
+    }
+    // Fail the Action if the report analysis conclusions is failure
+    if ((src_failOnWarning || src_failOnError) && conclusion === 'failure') {
+        setFailed(`${analyzedReport.errorCount} errors and ${analyzedReport.warningCount} warnings`);
+        return;
+    }
+    info('ESLint report analysis complete.');
 }
-run();
+run()
+    .catch((err) => {
+    setFailed((err instanceof Error && err.message) || 'Error creating a status check for the ESLint analysis.');
+})
+    // No exit code here: an argument would override the failure that setFailed records.
+    .finally(() => process.exit());
 

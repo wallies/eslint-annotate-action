@@ -47,9 +47,29 @@ jobs:
         env:
           SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
 
+      # Some rules carry a word (Medium) as their security-severity. Code scanning takes only a
+      # number and rejects the whole file otherwise, so use the middle of GitHub's range for the word.
+      - name: Make the severities numeric
+        if: always()
+        run: |
+          python3 - <<'EOF'
+          import json
+          scores = {'low': '2.0', 'medium': '5.5', 'high': '8.0', 'critical': '9.5'}
+          with open('semgrep.sarif') as f:
+              sarif = json.load(f)
+          for run in sarif['runs']:
+              for rule in run['tool']['driver'].get('rules', []):
+                  properties = rule.get('properties', {})
+                  severity = str(properties.get('security-severity', '')).lower()
+                  if severity in scores:
+                      properties['security-severity'] = scores[severity]
+          with open('semgrep.sarif', 'w') as f:
+              json.dump(sarif, f)
+          EOF
+
       # Upload SARIF file generated in previous step
       - name: Upload SARIF file
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: semgrep.sarif
         if: always()

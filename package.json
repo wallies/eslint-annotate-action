@@ -1,6 +1,6 @@
 {
   "name": "eslint-annotate-action",
-  "version": "4.0.1",
+  "version": "4.0.3",
   "description": "A GitHub action that takes ESLint results from a JSON file and adds them as annotated pull request comments",
   "main": "dist/index.js",
   "license": "MIT",
@@ -14,6 +14,7 @@
     "check": "scripts/check.sh",
     "fix": "scripts/check.sh --fix",
     "lint-tools": "scripts/lint-tools.sh",
+    "agent-lock": "node scripts/check-agent-config.mjs --update",
     "check-secrets": "scripts/check-secrets.sh --staged",
     "lint": "eslint src",
     "lint:fix": "eslint --fix src",
@@ -36,8 +37,7 @@
     "@actions/core": "^3.0.1",
     "@actions/github": "^9.1.1",
     "@actions/glob": "^0.6.1",
-    "@octokit/action": "^8.0.4",
-    "dotenv": "^18.0.10"
+    "@octokit/action": "^8.0.4"
   },
   "type": "module",
   "engines": {

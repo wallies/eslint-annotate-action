@@ -23,6 +23,13 @@ describe('ESLint report JSON to JS', () => {
     expect(reportJS).toEqual([...indentReportJSExpected, ...reportJSExpected])
   })
 
+  it('Throws an error when no report matches', async () => {
+    const testReportPath = `${cwd}/src/__tests__/no-such-report-*.json`
+    await expect(eslintJsonReportToJs(testReportPath)).rejects.toThrowError(
+      `The report-json file "${testReportPath}" could not be resolved.`,
+    )
+  })
+
   it('Throws an error when the report is empty', async () => {
     const testReportPath = `${cwd}/src/__tests__/eslintReport-empty.json`
     const error = await eslintJsonReportToJs(testReportPath).catch((e: unknown) => e)
