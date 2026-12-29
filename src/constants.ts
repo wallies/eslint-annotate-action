@@ -5,12 +5,9 @@ import type {pullRequestWebhook} from './types'
 
 const cwd = process.cwd()
 
-const areTesting = process.env.NODE_ENV === 'test'
-
 const isGitHubActions = process.env.GITHUB_ACTIONS
 
-const octokitParams: ConstructorParameters<typeof Octokit>[0] = areTesting ? {authStrategy: undefined} : {}
-const octokit = new Octokit(octokitParams)
+const octokit = new Octokit()
 
 // If this is a pull request, store the context
 // Otherwise, set to false
@@ -25,10 +22,6 @@ if (pullRequest) {
   sha = pullRequest.head.sha
 }
 
-if (areTesting) {
-  sha = '8e80ec28fec6ef9763aacbabb452bcb5d92315ca'
-}
-
 function getBooleanInput(inputName: string, defaultValue: string): boolean {
   const inputValue = core.getInput(inputName) || defaultValue
   return inputValue === 'true'
@@ -40,9 +33,7 @@ function getInputs() {
   const failOnError = getBooleanInput('fail-on-error', 'true')
   const markdownReportOnStepSummary = getBooleanInput('markdown-report-on-step-summary', 'false')
   const checkName = core.getInput('check-name') || 'ESLint Report Analysis'
-  const reportFile = areTesting
-    ? 'src/__tests__/eslintReport-3-errors.json'
-    : core.getInput('report-json', {required: true})
+  const reportFile = core.getInput('report-json', {required: true})
 
   return {
     onlyChangedFiles,
@@ -72,8 +63,8 @@ export default {
   GITHUB_WORKSPACE: process.env.GITHUB_WORKSPACE as string,
   SHA: sha,
   CONTEXT: context,
-  OWNER: areTesting ? 'wallies' : context.repo.owner,
-  REPO: areTesting ? 'eslint-annotate-github-action' : context.repo.repo,
+  OWNER: context.repo.owner,
+  REPO: context.repo.repo,
   checkName,
   onlyChangedFiles: isPullRequest && onlyChangedFiles,
   reportFile,

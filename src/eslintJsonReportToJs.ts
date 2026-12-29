@@ -30,5 +30,10 @@ export default async function eslintJsonReportToJs(reportFile: string): Promise<
   const globber = await glob.create(reportFile)
   const files = await globber.glob()
 
+  // No report usually means ESLint crashed, which must not read as "no lint errors"
+  if (!files.length) {
+    throw new Error(`The report-json file "${reportFile}" could not be resolved.`)
+  }
+
   return files.map(parseReportFile).flat()
 }

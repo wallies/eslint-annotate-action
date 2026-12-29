@@ -13,8 +13,9 @@ tools and are not vendored copies.
 | `npm run check -- --changed`            | ESLint, Prettier and the workflow and shell checks over the files this branch changed; tsc and knip over the project |
 | `npm run check -- PATH...`              | The same, over PATHs (resolved from your directory)                                                                  |
 | `npm run fix [-- --changed \| PATH...]` | `eslint --fix` and `prettier --write` first (and, in a full run, `npm run build`), then the check                    |
-| `--only=TOOL[,TOOL...]`                 | Limits any of the above to `eslint`, `prettier`, `tsc`, `knip`, `shell` or `dist`                                    |
+| `--only=TOOL[,TOOL...]`                 | Limits any of the above to `eslint`, `prettier`, `tsc`, `knip`, `shell`, `agent` or `dist`                           |
 | `npm run lint-tools`                    | Downloads the pinned actionlint, shellcheck, zizmor and gitleaks binaries (once per machine)                         |
+| `npm run agent-lock`                    | Records reviewed changes to agent, editor and script files in `agent-config.lock`                                    |
 | `npm run check-secrets`                 | gitleaks over the staged changes (the pre-commit hook runs this)                                                     |
 
 `scripts/check.sh` implements them. The `--changed` base is `$CHECK_BASE`, else the merge base with
@@ -28,18 +29,19 @@ crash), even when another tool found something.
 
 ## Tools
 
-| Tool       | Version                  | Scope                                                         | Config                           |
-| ---------- | ------------------------ | ------------------------------------------------------------- | -------------------------------- |
-| ESLint     | `package-lock.json`      | `*.ts` and `*.mjs` outside `dist/` (`src/`, `scripts/`, root) | `eslint.config.mjs`              |
-| Prettier   | `package-lock.json`      | the repo, minus `.prettierignore`                             | `.prettierrc`, `.prettierignore` |
-| tsc        | `package-lock.json`      | the project                                                   | `tsconfig.json`                  |
-| knip       | `package-lock.json`      | the project: unused files, exports, types, dependencies       | `knip.jsonc`                     |
-| actionlint | `scripts/lint-tools.sh`  | `.github/workflows/`, with shellcheck on `run:`               | -                                |
-| zizmor     | `scripts/lint-tools.sh`  | `.github/workflows/` (offline audits)                         | -                                |
-| shellcheck | `scripts/lint-tools.sh`  | `*.sh`                                                        | -                                |
-| dist       | ncc, `package-lock.json` | `dist/` must equal a fresh build of `src/` (full check only)  | -                                |
-| gitleaks   | `scripts/lint-tools.sh`  | staged changes; a PR's commits in CI                          | `.gitleaks.toml`                 |
-| trivy      | `scripts/lint-tools.sh`  | CVEs in `package-lock.json`, misconfigurations, secrets (CI)  | `.trivyignore.yaml` if needed    |
+| Tool       | Version                          | Scope                                                                  | Config                           |
+| ---------- | -------------------------------- | ---------------------------------------------------------------------- | -------------------------------- |
+| ESLint     | `package-lock.json`              | `*.ts` and `*.mjs` outside `dist/` (`src/`, `scripts/`, root)          | `eslint.config.mjs`              |
+| Prettier   | `package-lock.json`              | the repo, minus `.prettierignore`                                      | `.prettierrc`, `.prettierignore` |
+| tsc        | `package-lock.json`              | the project                                                            | `tsconfig.json`                  |
+| knip       | `package-lock.json`              | the project: unused files, exports, types, dependencies                | `knip.jsonc`                     |
+| actionlint | `scripts/lint-tools.sh`          | `.github/workflows/`, with shellcheck on `run:`                        | -                                |
+| zizmor     | `scripts/lint-tools.sh`          | `.github/workflows/` (offline audits)                                  | -                                |
+| shellcheck | `scripts/lint-tools.sh`          | `*.sh`                                                                 | -                                |
+| dist       | ncc, `package-lock.json`         | `dist/` must equal a fresh build of `src/` (full check only)           | -                                |
+| agent      | `scripts/check-agent-config.mjs` | what runs automatically in agents, editors and git, and hidden Unicode | `agent-config.lock`              |
+| gitleaks   | `scripts/lint-tools.sh`          | staged changes; a PR's commits in CI                                   | `.gitleaks.toml`                 |
+| trivy      | `scripts/lint-tools.sh`          | CVEs in `package-lock.json`, misconfigurations, secrets (CI)           | `.trivyignore.yaml` if needed    |
 
 `scripts/lint-tools.sh` installs a binary only from an archive whose sha256 matches its table. The
 checksums for actionlint, gitleaks and trivy match their releases' checksum files; shellcheck and zizmor
@@ -98,10 +100,23 @@ Every suppression names the rule and gives a reason.
   override needs git 2.40 or newer; with older git (Apple's git 2.39) a `-diff` in
   `.gitattributes` can still hide a file from the pre-commit hook, and the script says so.
 
+## Agent config
+
+`agent-config.lock` records a sha256 of every file that runs, or is read, on its own when an agent,
+an editor or git opens the repo: `.claude/`, `.vscode/` and similar directories, MCP, pre-commit and
+tool configs, the `package.json` scripts, and `scripts/`. `isLocked` in
+`scripts/check-agent-config.mjs` is the full list. A new, changed or removed one is a finding until
+someone runs `npm run agent-lock` and commits the lock.
+
+A pull request can update the lock too, and the check runs the pull request's own copy of the
+script. So it does not stop a change; it makes sure the change shows up in `agent-config.lock` for a
+person to review. The same check finds invisible Unicode characters in every file but `dist/` and
+the images.
+
 ## Hooks
 
 - **pre-commit** (`.pre-commit-config.yaml`, `pre-commit install` once per clone): gitleaks over
-  the staged changes, plus whitespace fixes. The first commit downloads gitleaks. Linux and macOS
+  the staged changes and the agent config check, plus whitespace fixes. The first commit downloads gitleaks. Linux and macOS
   only (the pinned binaries have no Windows build); on Windows, rely on CI's scan.
 - **Claude Code** (`.claude/settings.json`): after each Edit or Write, `.claude/hooks/post-edit-check.sh`
   runs `scripts/check.sh --fix` on that file (ESLint and Prettier, plus the shell checks for

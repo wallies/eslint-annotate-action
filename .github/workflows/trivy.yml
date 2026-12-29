@@ -17,6 +17,7 @@ permissions:
 
 jobs:
   scan:
+    name: Trivy # the required check's name in the main ruleset
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

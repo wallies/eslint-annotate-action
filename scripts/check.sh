@@ -8,11 +8,11 @@
 #               origin's default branch), plus uncommitted and untracked files
 #   PATH...     those files, resolved from the caller's directory
 #   --fix       apply deterministic fixes first (eslint --fix, prettier --write, rebuild dist/)
-#   --only      limit to some of: eslint prettier tsc knip shell dist
+#   --only      limit to some of: eslint prettier tsc knip shell agent dist
 #
 # Findings print one per line on stdout as `path:line:col: rule message`. Exit 0 clean,
 # 1 findings, 2 a setup, usage, tool or git error (also when another tool found something).
-# tsc and knip check the whole project in every mode; dist runs only in a full check.
+# tsc, knip and agent check the whole project in every mode; dist runs only in a full check.
 set -uo pipefail
 
 # mapfile -d needs bash 4.4 (macOS ships 3.2: `brew install bash`). Without this guard an older
@@ -22,7 +22,7 @@ if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); 
   exit 2
 fi
 
-ALL_TOOLS=(eslint prettier tsc knip shell dist)
+ALL_TOOLS=(eslint prettier tsc knip shell agent dist)
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P) # -P: the real path, no symlinks
 caller_dir=${INIT_CWD:-$PWD}
 cd "$root" || exit 2
@@ -288,6 +288,12 @@ run_shell() {
   return "$result"
 }
 
+# What runs automatically in agents, editors and git, against agent-config.lock. --fix never updates
+# the lock: that is for a person who has reviewed the change (npm run agent-lock).
+run_agent() {
+  node scripts/check-agent-config.mjs
+}
+
 # dist/ is what the action runs, so it must be the build of src/ as committed.
 run_dist() {
   if [ "$mode" != full ]; then
@@ -334,6 +340,7 @@ for t in "${ALL_TOOLS[@]}"; do
     tsc) run_tsc ;;
     knip) run_knip ;;
     shell) run_shell ;;
+    agent) run_agent ;;
     dist) run_dist ;;
   esac
   status=$?
