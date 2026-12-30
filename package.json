@@ -46,7 +46,7 @@
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@eslint/js": "^10.0.1",
-    "@octokit/openapi-webhooks-types": "^12.2.0",
+    "@octokit/openapi-webhooks-types": "^12.2.1",
     "@types/node": "^26.6.12",
     "@vercel/ncc": "^0.45.0",
     "eslint": "^10.17.0",
