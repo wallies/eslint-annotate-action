@@ -123,6 +123,13 @@ the images.
   scripts and workflows) and feeds any finding back to the agent. The hook is committed, so it
   runs for anyone who opens this repo in Claude Code.
 
+## Two TypeScript versions
+
+`tsc` is TypeScript 7, installed as `@typescript/native`. The `typescript` package is TypeScript 6
+(`@typescript/typescript6`, whose binary is `tsc6`), because typescript-eslint and ncc load its
+JavaScript API and typescript-eslint does not accept 7 there. Once it does, go back to a single
+`typescript` dependency.
+
 ## CI
 
 - `.github/workflows/static-checks.yml` runs `npm run check`. A problem matcher
